@@ -1009,7 +1009,8 @@
     hive:     [37.04569, 127.04426],
     jije:     [37.01878, 127.06983],
     seojeong: [37.05704, 127.05293],
-    cu:       [37.03644, 127.04512]
+    cu:       [37.03644, 127.04512],
+    camp1:    [37.03846, 127.05680]
   };
   function haversineM(lat1, lon1, lat2, lon2) {
     const R = 6371000, r = Math.PI / 180;
@@ -1017,9 +1018,10 @@
     const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLon / 2) ** 2;
     return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
-  function findNearestBoardingStop(lat, lng) {
-    let bestId = getHomeStopId(), bestD = Infinity;
+  function findNearestBoardingStop(lat, lng, excludeId) {
+    let bestId = excludeId === "camp1" ? getHomeStopId() : "camp1", bestD = Infinity;
     for (const [id, [la, ln]] of Object.entries(STOP_COORDS)) {
+      if (id === excludeId) continue;
       const d = haversineM(lat, lng, la, ln);
       if (d < bestD) { bestD = d; bestId = id; }
     }
@@ -1048,14 +1050,15 @@
     refresh();
     if (scrollToNext) scrollToNextBus();
 
-    // 지금 출근 탭 시 휴대폰 현재 위치(GPS) 기준 가장 가까운 정류소를 출발지로 자동 선택
-    if (scrollToNext && m === "go" && navigator.geolocation) {
+    // 지금 출근/퇴근 탭 시 휴대폰 현재 위치(GPS) 기준 가장 가까운 정류소를 출발지로 자동 선택
+    if (scrollToNext && navigator.geolocation) {
+      const targetTo = (m === "go") ? "camp1" : getHomeStopId();
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          const nearest = findNearestBoardingStop(pos.coords.latitude, pos.coords.longitude);
+          const nearest = findNearestBoardingStop(pos.coords.latitude, pos.coords.longitude, targetTo);
           if (nearest && nearest !== selFrom.value) {
             selFrom.value = nearest;
-            selTo.value = "camp1";
+            selTo.value = targetTo;
             refresh();
             scrollToNextBus();
           }
