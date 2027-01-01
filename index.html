@@ -496,7 +496,6 @@
   <div class="picker-sheet">
     <div class="picker-head">
       <div class="picker-title">직원 · 탑승지 선택</div>
-      <button type="button" class="picker-close" id="pickerClose">닫기</button>
     </div>
     <div class="picker-form">
       <div class="picker-field">
@@ -551,6 +550,18 @@
     return TEAM_ROSTER.find(x => x.id === activePersonId) || TEAM_ROSTER[0];
   }
   let MY_SCHEDULE = getActivePerson().s;
+  let homeStopMap = (() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem("cm_home_map") || "{}");
+      return (raw && typeof raw === "object") ? raw : {};
+    } catch (e) { return {}; }
+  })();
+  function getPersonHomeStop(p) {
+    if (!p) return "ipark";
+    const ov = homeStopMap[p.id];
+    if (ov && ov !== "camp1" && STOPS.some(s => s.id === ov)) return ov;
+    return p.home || "ipark";
+  }
   let activeHomeStop = (() => {
     try {
       const saved = localStorage.getItem("cm_home_stop");
@@ -559,8 +570,11 @@
     return "";
   })();
   function getHomeStopId() {
+    const p = getActivePerson();
+    const mapped = homeStopMap[p.id];
+    if (mapped && mapped !== "camp1" && STOPS.some(s => s.id === mapped)) return mapped;
     if (activeHomeStop && STOPS.some(s => s.id === activeHomeStop)) return activeHomeStop;
-    return getActivePerson().home || "ipark";
+    return p.home || "ipark";
   }
   function getHomeShortName() {
     const id = getHomeStopId();
@@ -1295,8 +1309,9 @@
     TEAM_ROSTER.forEach(m => {
       const opt = document.createElement("option");
       opt.value = m.id;
-      const defStop = ((STOPS.find(s => s.id === (m.home || "ipark")) || {}).name || "아이파크").split(" ")[0];
-      opt.textContent = `${m.name} (${m.part || ""}_${defStop})`;
+      const stopId = getPersonHomeStop(m);
+      const stopLabel = ((STOPS.find(s => s.id === stopId) || {}).name || "아이파크").split(" ")[0];
+      opt.textContent = `${m.name} (${m.part || ""}_${stopLabel})`;
       if (m.id === activePersonId) opt.selected = true;
       pickerPersonSel.appendChild(opt);
     });
@@ -1312,26 +1327,34 @@
   }
   pickerPersonSel.addEventListener("change", () => {
     const p = TEAM_ROSTER.find(x => x.id === pickerPersonSel.value);
-    if (p && p.home && p.home !== "camp1") {
-      pickerStopSel.value = p.home;
+    const stopId = getPersonHomeStop(p);
+    if (stopId && stopId !== "camp1") {
+      pickerStopSel.value = stopId;
     }
   });
+  let applyFeedbackTimer = null;
   pickerApply.addEventListener("click", () => {
     const chosenId = pickerPersonSel.value;
     const chosenStop = pickerStopSel.value;
     const m = TEAM_ROSTER.find(x => x.id === chosenId) || TEAM_ROSTER[0];
     activePersonId = m.id;
-    activeHomeStop = (chosenStop && chosenStop !== "camp1") ? chosenStop : (m.home || "ipark");
+    activeHomeStop = (chosenStop && chosenStop !== "camp1") ? chosenStop : getPersonHomeStop(m);
+    homeStopMap[m.id] = activeHomeStop;
     MY_SCHEDULE = m.s;
     try {
       localStorage.setItem("cm_person_id", m.id);
       localStorage.setItem("cm_home_stop", activeHomeStop);
+      localStorage.setItem("cm_home_map", JSON.stringify(homeStopMap));
     } catch (e) {}
-    closePicker();
+    // 드롭다운 안의 '이름 (파트_탑승지)'도 즉시 갱신하고 창은 닫지 않고 유지!
+    renderPicker();
     const now = new Date();
     const tInfo = SHIFT_INFO[MY_SCHEDULE[isoDate(now)] || "휴무"] || SHIFT_INFO["휴무"];
     const nowMin = now.getHours() * 60 + now.getMinutes();
     setMode(tInfo.start !== null && nowMin >= tInfo.start + 180 ? "leave" : "go");
+    pickerApply.textContent = "적용됨 ✓";
+    if (applyFeedbackTimer) clearTimeout(applyFeedbackTimer);
+    applyFeedbackTimer = setTimeout(() => { pickerApply.textContent = "적용"; }, 1200);
   });
   function openPicker() {
     renderPicker();
@@ -1341,7 +1364,6 @@
     pickerBg.classList.remove("open");
   }
   document.getElementById("alarmTicker").addEventListener("click", openPicker);
-  document.getElementById("pickerClose").addEventListener("click", closePicker);
   pickerBg.addEventListener("click", (e) => { if (e.target === pickerBg) closePicker(); });
 
   // ── 기상 시간(출발 전 30분 / 1시간) 선택 모달 ──
