@@ -877,7 +877,7 @@
         document.getElementById("alarmTime").textContent = wake;
         document.getElementById("alarmMeta").textContent = `${getHomeShortName()} 출발 ${depLabel}`;
         document.getElementById("sumGoDep").textContent = goBus.dep;
-        document.getElementById("sumGoSub").textContent = `${goBus.arr} 도착 · ${targetLabelPrefix}`;
+        document.getElementById("sumGoSub").textContent = `${goBus.arr} 1캠프 도착`;
       } else {
         document.getElementById("alarmTime").textContent = fromMin(tInfo.start - lead - 20);
         document.getElementById("alarmMeta").textContent = `${targetLabelPrefix} 운행 셔틀 없음 (${tInfo.label})`;
