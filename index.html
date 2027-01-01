@@ -977,11 +977,12 @@
       const item = document.createElement("div");
       item.className = "bus-item" + (isNext ? " next" : "");
       const wakeHtml = (fromId === getHomeStopId()) ? `<div class="bus-wake">기상 ${fromMin(b.depMin - lead)}</div>` : `<div class="bus-wake">${b.arr} 도착</div>`;
+      const subNote = (b.note && b.note.includes("아이파크 도착") && toId !== "ipark") ? "" : (b.note || "");
       item.innerHTML = `
         <div class="bus-dep">${b.dep}</div>
         <div class="bus-info">
           <div class="route-name">${b.name}</div>
-          <div class="route-sub">${b.note || "정류장 확인 후 탑승"}</div>
+          ${subNote ? `<div class="route-sub">${subNote}</div>` : ""}
         </div>
         <div class="bus-right">
           <span class="bus-left">${diffTxt}</span>
