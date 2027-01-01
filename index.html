@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>출.퇴근</title>
+<meta name="description" content="출.퇴근 · 기상 알람과 셔틀버스 시간표">
+<meta name="theme-color" content="#0b1120">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="출.퇴근">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #eef2f6;
+    --line: #e2e8f0;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-bg: #eff6ff;
+    --work: #059669;
+    --work-bg: #ecfdf5;
+    --home: #7c3aed;
+    --home-bg: #f5f3ff;
+    --dinner: #ea580c;
+    --dinner-bg: #fff7ed;
+    --warn: #d97706;
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --line: #283550;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #60a5fa;
+      --primary-bg: #172554;
+      --work: #34d399;
+      --work-bg: #064e3b;
+      --home: #a78bfa;
+      --home-bg: #2e1065;
+      --dinner: #fb923c;
+      --dinner-bg: #431407;
+      --warn: #fbbf24;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.45;
+  }
+  body {
+    max-width: 680px; margin: 0 auto;
+    padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+  }
+  .top-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .app-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+  .clock-pill {
+    font-size: 13px; font-weight: 700; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--line);
+    padding: 6px 11px; border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+  .shift-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; margin-bottom: 12px; flex-wrap: nowrap;
+  }
+  .shift-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 8px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    background: var(--primary-bg); color: var(--primary);
+  }
+  .shift-badge.off { background: var(--surface-2); color: var(--muted); }
+  .shift-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+  .shift-sub.is-off { color: var(--muted); font-weight: 700; }
+  @media (prefers-color-scheme: dark) { .shift-sub.is-off { color: var(--muted); } }
+
+  .alarm-box {
+    display: block;
+    background: var(--surface-2);
+    border-radius: 14px; padding: 18px 18px;
+    margin-bottom: 14px;
+  }
+  .alarm-label { font-size: 12.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .alarm-time {
+    font-size: 32px; font-weight: 900; letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums; line-height: 1.1; margin: 2px 0;
+  }
+  .alarm-meta { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .alarm-radio {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 5px; font-size: 12px; font-weight: 700;
+    color: var(--primary);
+  }
+  .alarm-cta {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0 14px;
+    background: var(--primary); color: #fff;
+    border: 0; border-radius: 12px; text-decoration: none;
+    font-family: inherit; cursor: pointer;
+    font-size: 13.5px; font-weight: 800; white-space: nowrap;
+  }
+  .web-toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 12px;
+    background: #0f172a; color: #f8fafc; font-size: 13.5px; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(15,23,42,.28); z-index: 9999; text-align: center;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .web-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-color-scheme: dark) { .web-toast { background: #e2e8f0; color: #0f172a; } }
+  @media (prefers-color-scheme: dark) { .alarm-cta { color: #0b1120; } }
+
+  .summary-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .sum-tile {
+    background: var(--surface-2); border-radius: 12px; padding: 11px 12px;
+  }
+  .sum-tile .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .sum-tile .v {
+    font-size: 21px; font-weight: 900; margin: 2px 0 1px;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+  }
+  .sum-tile .s { font-size: 11.5px; color: var(--muted); }
+
+  .action-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;
+  }
+  .mode-btn {
+    min-height: 50px; border-radius: 14px; border: 1.5px solid var(--line);
+    background: var(--surface); color: var(--ink);
+    font-family: inherit; font-size: 16px; font-weight: 800;
+    cursor: pointer; transition: transform .08s, background .15s;
+  }
+  .mode-btn:active { transform: scale(0.98); }
+  .mode-btn.go.active {
+    background: var(--work-bg); border-color: var(--work); color: var(--work);
+  }
+  .mode-btn.leave.active {
+    background: var(--home-bg); border-color: var(--home); color: var(--home);
+  }
+  .dinner-btn {
+    width: 100%; min-height: 44px; border-radius: 12px;
+    border: 1.5px solid var(--line); background: var(--surface);
+    color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 800;
+    cursor: pointer; margin-bottom: 12px;
+  }
+  .dinner-btn.active {
+    background: var(--dinner-bg); border-color: var(--dinner); color: var(--dinner);
+  }
+
+  .route-picker {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px;
+    align-items: end; margin-bottom: 10px;
+  }
+  .field label {
+    display: block; font-size: 11.5px; font-weight: 700;
+    color: var(--muted); margin-bottom: 4px;
+  }
+  select, input[type="number"] {
+    width: 100%; min-height: 44px; padding: 0 10px;
+    border-radius: 12px; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--ink);
+    font-family: inherit; font-size: 14px; font-weight: 700;
+  }
+  .swap-btn {
+    min-width: 44px; min-height: 44px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink); font-size: 18px; font-weight: 700; cursor: pointer;
+  }
+  .day-tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+  }
+  .day-tab {
+    flex: 1; min-height: 36px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface);
+    color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .day-tab.active {
+    background: var(--ink); color: var(--surface); border-color: var(--ink);
+  }
+
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .sec-title { font-size: 15px; font-weight: 800; margin: 0; }
+  .toggle-past {
+    border: none; background: transparent; color: var(--primary);
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; padding: 4px 6px; min-height: 36px;
+  }
+
+  .bus-list { display: flex; flex-direction: column; gap: 8px; }
+  .bus-item {
+    display: grid; grid-template-columns: auto 1fr auto;
+    align-items: center; gap: 12px;
+    padding: 12px 13px; border-radius: 13px;
+    background: var(--surface-2); border: 1.5px solid transparent;
+  }
+  .bus-item.next {
+    background: var(--primary-bg); border-color: var(--primary);
+  }
+  .bus-item.past { opacity: 0.48; }
+  .bus-dep {
+    font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em; min-width: 62px;
+  }
+  .bus-info .route-name { font-size: 13.5px; font-weight: 800; }
+  .bus-info .route-sub { font-size: 12px; color: var(--muted); }
+  .bus-right { text-align: right; }
+  .bus-left {
+    display: inline-block; padding: 3px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 800;
+    background: var(--surface); color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .bus-item.next .bus-left { background: var(--primary); color: #fff; }
+  @media (prefers-color-scheme: dark) { .bus-item.next .bus-left { color: #0b1120; } }
+  .bus-wake { font-size: 11px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+
+  .empty-box {
+    text-align: center; padding: 20px 12px;
+    color: var(--muted); font-size: 13.5px; font-weight: 600;
+    background: var(--surface-2); border-radius: 12px;
+  }
+
+  .geo-box {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .geo-btn {
+    min-height: 44px; border-radius: 12px; border: 1.5px solid var(--dinner);
+    background: var(--dinner-bg); color: var(--dinner);
+    font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+  }
+  .geo-result {
+    font-size: 13px; color: var(--ink); background: var(--surface-2);
+    border-radius: 12px; padding: 11px 12px;
+  }
+  .ext-links {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .ext-link {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 44px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--surface-2);
+    color: var(--ink); text-decoration: none;
+    font-size: 13px; font-weight: 800; text-align: center; padding: 0 8px;
+  }
+
+  .prep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .note-text { font-size: 11.5px; color: var(--muted); margin: 8px 0 0; }
+  .hidden { display: none !important; }
+  .week-strip {
+    display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px;
+  }
+  .wday {
+    flex: 0 0 auto; min-width: 60px; text-align: center;
+    padding: 7px 6px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid transparent;
+    font-size: 11.5px;
+  }
+  .wday.today { border-color: var(--primary); background: var(--primary-bg); }
+  .wday .wd-d { color: var(--muted); font-weight: 700; }
+  .wday .wd-s { font-weight: 800; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<section class="card">
+  <div class="shift-banner">
+    <span class="shift-badge" id="targetShiftBadge">근무 확인 중</span>
+    <span class="shift-sub" id="targetShiftSub">이창용님 안전팀 근무표 연동</span>
+  </div>
+
+  <div class="alarm-box">
+    <div class="alarm-label" id="alarmLabel">기상 알람 (준비 25분 + 도보 10분)</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;">
+      <div class="alarm-time" id="alarmTime">--:--</div>
+      <button type="button" class="alarm-cta" id="btnWebAlarm">알람 설정</button>
+    </div>
+    <div style="border-top:1px solid rgba(148,163,184,0.16);margin-top:14px;padding-top:12px;">
+      <div class="alarm-meta" id="alarmMeta" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;">셔틀버스 기준으로 역산 중</div>
+      <div class="alarm-meta" style="margin-top:7px;">방송예약 : 정다운쉼터7080</div>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="sum-tile">
+      <div class="k">출근 추천 셔틀</div>
+      <div class="v" id="sumGoDep">--:--</div>
+      <div class="s" id="sumGoSub">아이파크 → 1캠프</div>
+    </div>
+    <div class="sum-tile">
+      <div class="k">퇴근 추천 셔틀</div>
+      <div class="v" id="sumLeaveDep">--:--</div>
+      <div class="s" id="sumLeaveSub">1캠프 → 아이파크</div>
+    </div>
+  </div>
+
+  <div class="week-strip" id="weekStrip"></div>
+</section>
+
+<section class="card">
+  <div class="route-picker">
+    <div class="field">
+      <label for="selFrom">출발지</label>
+      <select id="selFrom"></select>
+    </div>
+    <button type="button" class="swap-btn" id="btnSwap" aria-label="출발지 도착지 바꾸기">⇄</button>
+    <div class="field">
+      <label for="selTo">도착지</label>
+      <select id="selTo"></select>
+    </div>
+  </div>
+</section>
+
+<div class="action-row">
+  <button type="button" class="mode-btn go active" id="btnNowGo">지금 출근</button>
+  <button type="button" class="mode-btn leave" id="btnNowLeave">지금 퇴근</button>
+</div>
+
+<section class="card">
+  <div class="sec-head">
+    <h2 class="sec-title" id="listTitle">셔틀버스 시간표</h2>
+  </div>
+  <div class="bus-list" id="busList"></div>
+  <p class="note-text" id="listNote">※ 시간표는 첨부해 주신 사내 셔틀 안내 기준이며, 교통 상황에 따라 지연될 수 있어요.</p>
+</section>
+
+<script>
+(function () {
+  "use strict";
+
+  // ── 1. 안전팀 근무표 (이창용님 p_21, v4.90 기준) ──
+  const SHIFT_INFO = {
+    "1Shift": { label: "1Shift", start: 5 * 60, end: 15 * 60, text: "05:00~15:00" },
+    "주간":    { label: "주간",   start: 7 * 60, end: 17 * 60, text: "07:00~17:00" },
+    "주간2":   { label: "주간2",  start: 10 * 60, end: 20 * 60, text: "10:00~20:00" },
+    "2S기본":  { label: "2S기본", start: 14 * 60, end: 24 * 60, text: "14:00~24:00" },
+    "2S연장":  { label: "2S연장", start: 20 * 60, end: 30 * 60, text: "20:00~06:00" },
+    "휴무":    { label: "휴무",   start: null, end: null, text: "휴무" },
+    "연차":    { label: "연차",   start: null, end: null, text: "연차" }
+  };
+
+  const MY_SCHEDULE = {
+    "2026-12-28": "2S기본", "2026-12-29": "2S기본", "2026-12-30": "2S기본", "2026-12-31": "주간",
+    "2027-01-01": "휴무",   "2027-01-02": "1Shift", "2027-01-03": "휴무",
+    "2027-01-04": "2S기본", "2027-01-05": "2S기본", "2027-01-06": "2S기본", "2027-01-07": "2S기본", "2027-01-08": "2S기본",
+    "2027-01-09": "휴무",   "2027-01-10": "휴무",
+    "2027-01-11": "1Shift", "2027-01-12": "1Shift", "2027-01-13": "1Shift", "2027-01-14": "1Shift", "2027-01-15": "1Shift", "2027-01-16": "1Shift",
+    "2027-01-17": "휴무",
+    "2027-01-18": "1Shift", "2027-01-19": "1Shift", "2027-01-20": "1Shift", "2027-01-21": "1Shift", "2027-01-22": "1Shift", "2027-01-23": "1Shift",
+    "2027-01-24": "휴무",
+    "2027-01-25": "주간",   "2027-01-26": "주간",   "2027-01-27": "주간",   "2027-01-28": "주간",   "2027-01-29": "주간",   "2027-01-30": "주간",
+    "2027-01-31": "휴무",
+    "2027-02-01": "주간",   "2027-02-02": "주간",   "2027-02-03": "주간",   "2027-02-04": "주간",   "2027-02-05": "주간",
+    "2027-02-06": "휴무",   "2027-02-07": "휴무"
+  };
+
+  // ── 2. 정류장 드롭다운 목록 ──
+  const STOPS = [
+    { id: "ipark",   name: "아이파크" },
+    { id: "camp1",   name: "1캠프" },
+    { id: "herium",  name: "헤리움 (고덕헤리움)" },
+    { id: "campopp", name: "평택캠프 맞은편" },
+    { id: "camp2",   name: "평택2캠프" },
+    { id: "lh17",    name: "고덕LH 17단지" },
+    { id: "hive",    name: "하이브" },
+    { id: "cu",      name: "CU편의점" },
+    { id: "jije",    name: "지제역 (2번출구)" },
+    { id: "seojeong",name: "서정리역" },
+    { id: "n2",      name: "N2 (캠프 순환)" }
+  ];
+
+  // ── 3. 첨부 사진 15장 전체 셔틀 시간표 ──
+  // days: array of "mon","tue","wed","thu","fri","sat","sun"
+  const WD = ["mon","tue","wed","thu","fri"];
+  const MS = ["mon","tue","wed","thu","fri","sat"];
+  const TS = ["tue","wed","thu","fri","sat"];
+  const TF = ["tue","wed","thu","fri"];
+  const SA = ["sat"];
+  const SU = ["sun"];
+
+  function addRoute(list, name, days, stopsOrder, rows, note) {
+    rows.forEach(r => {
+      list.push({
+        name, days, stops: stopsOrder.map((id, i) => ({ id, t: r[i] })),
+        note: note || ""
+      });
+    });
+  }
+
+  const ROUTES = [];
+
+  // (사진2) 아이파크 → 고덕헤리움 → 1캠프 맞은편 (월~토)
+  addRoute(ROUTES, "아이파크·헤리움 → 1캠프 맞은편", MS,
+    ["ipark","herium","camp1"],
+    [
+      ["05:00","05:10","05:17"], ["05:10","05:20","05:27"], ["05:35","05:45","05:52"],
+      ["05:55","06:05","06:12"], ["06:05","06:15","06:22"], ["06:15","06:25","06:32"]
+    ], "도착지: 1캠프 맞은편 (약 7분 추정)");
+
+  // (사진3) 아이파크 → 헤리움 → 하이브 → CU편의점 → 1캠프 승강장
+  addRoute(ROUTES, "아이파크·헤리움·하이브 → 1캠프 승강장", MS,
+    ["ipark","herium","hive","cu","camp1"],
+    [
+      ["04:00","04:10","04:15","04:20","04:25"],
+      ["04:05","04:15","04:20","04:25","04:30"],
+      ["12:10","12:20","12:25","12:30","12:35"],
+      ["13:05","13:15","13:20","13:25","13:30"]
+    ], "1캠프 승강장 (도착 약 +5분 추정)");
+  addRoute(ROUTES, "아이파크·헤리움·하이브 → 1캠프 승강장 (평일)", WD,
+    ["ipark","herium","hive","cu","camp1"],
+    [
+      ["04:03","04:13","04:18","04:23","04:28"],
+      ["08:10","08:20","08:25","08:30","08:35"],
+      ["09:10","09:20","09:25","09:30","09:35"],
+      ["11:05","11:15","11:20","11:25","11:30"],
+      ["12:10","12:20","12:25","12:30","12:35"],
+      ["16:50","17:00","17:05","17:10","17:15"],
+      ["18:00","18:10","18:15","18:20","18:25"],
+      ["19:00","19:10","19:15","19:20","19:25"]
+    ], "1캠프 승강장 (도착 약 +5분 추정)");
+  addRoute(ROUTES, "아이파크·헤리움·하이브 → 1캠프 승강장 (토/공휴일)", SA,
+    ["ipark","herium","hive","cu","camp1"],
+    [
+      ["14:10","14:20","14:25","14:30","14:35"],
+      ["16:10","16:20","16:25","16:30","16:35"]
+    ], "1캠프 승강장 (도착 약 +5분 추정)");
+
+  // (사진4·5) 1. 아이파크, 헤리움 평일 출근 셔틀버스 (45인승)
+  addRoute(ROUTES, "1. 평일 출근 셔틀 (45인승)", WD,
+    ["ipark","herium","campopp"],
+    [
+      ["03:30","03:40","03:47"], ["03:50","04:00","04:07"], ["03:55","04:05","04:12"],
+      ["04:00","04:10","04:17"], ["04:05","04:15","04:22"], ["04:10","04:20","04:27"],
+      ["04:20","04:30","04:37"], ["04:50","05:00","05:07"], ["05:05","05:15","05:22"],
+      ["05:10","05:20","05:27"], ["05:20","05:30","05:37"], ["05:25","05:35","05:42"],
+      ["05:30","05:40","05:47"], ["05:35","05:45","05:52"], ["05:37","05:47","05:54"],
+      ["05:40","05:50","05:57"], ["05:43","05:53","06:00"], ["05:45","05:55","06:02"],
+      ["05:47","05:57","06:04"], ["05:50","06:00","06:07"], ["05:52","06:02","06:09"],
+      ["05:55","06:05","06:12"], ["05:57","06:07","06:14"], ["06:00","06:10","06:17"],
+      ["06:02","06:12","06:19"], ["06:05","06:15","06:22"],
+      ["06:07","06:17","06:24"], ["06:10","06:20","06:27"], ["06:13","06:23","06:30"],
+      ["06:15","06:25","06:32"], ["06:20","06:30","06:37"], ["06:23","06:33","06:40"],
+      ["06:25","06:35","06:42"], ["06:27","06:37","06:42"], ["06:30","06:40","06:47"],
+      ["06:32","06:42","06:49"], ["06:35","06:45","06:52"], ["06:40","06:50","06:57"],
+      ["06:41","06:51","06:58"], ["07:00","07:10","07:17"], ["07:30","07:40","07:47"],
+      ["08:20","08:30","08:37"], ["09:00","09:10","09:17"], ["10:30","10:40","10:47"],
+      ["12:30","12:40","12:47"], ["13:30","13:40","13:47"], ["14:00","14:10","14:17"],
+      ["15:50","16:00","16:07"], ["17:30","17:40","17:47"], ["18:00","18:10","18:17"],
+      ["18:30","18:40","18:47"], ["19:30","19:40","19:47"], ["20:30","20:40","20:47"]
+    ], "택시정류장 경유 · 평택캠프 맞은편");
+
+  // (사진10) 2. 아이파크, 헤리움 주말(토) 출근 셔틀버스
+  addRoute(ROUTES, "2. 토요일 출근 셔틀 (45인승)", SA,
+    ["ipark","herium","campopp"],
+    [
+      ["04:00","04:10","04:17"], ["04:10","04:20","04:27"], ["05:05","05:15","05:22"],
+      ["05:10","05:20","05:27"], ["05:20","05:30","05:37"], ["05:25","05:35","05:42"],
+      ["05:30","05:40","05:47"], ["05:35","05:45","05:52"], ["05:40","05:50","05:57"],
+      ["05:45","05:55","06:02"], ["05:50","06:00","06:07"], ["05:55","06:05","06:12"],
+      ["06:00","06:10","06:17"], ["06:05","06:15","06:22"], ["06:10","06:20","06:27"],
+      ["06:15","06:25","06:32"], ["06:20","06:30","06:37"], ["06:25","06:35","06:42"],
+      ["06:35","06:45","06:52"], ["08:20","08:30","08:37"], ["10:20","10:30","10:37"],
+      ["12:20","12:30","12:37"], ["13:30","13:40","13:47"], ["14:00","14:10","14:17"],
+      ["15:00","15:10","15:17"], ["17:00","17:10","17:17"]
+    ], "택시정류장 경유 · 평택캠프 맞은편");
+
+  // (사진6) 1캠프 → LH17 → 하이브 → 헤리움 → 아이파크 (퇴근)
+  addRoute(ROUTES, "1캠프 퇴근 (LH17·하이브·헤리움)", WD,
+    ["camp1","lh17","hive","herium","ipark"],
+    [
+      ["00:10","00:17","00:22","00:27","00:37"],
+      ["14:10","14:17","14:22","14:27","14:37"],
+      ["15:00","15:07","15:12","15:17","15:27"],
+      ["22:10","22:17","22:22","22:27","22:37"],
+      ["23:10","23:17","23:22","23:27","23:37"],
+      ["23:40","23:47","23:52","23:57","00:07"]
+    ], "아이파크 도착 약 +10분 추정");
+  addRoute(ROUTES, "1캠프 새벽 퇴근 (화~토)", TS,
+    ["camp1","lh17","hive","herium","ipark"],
+    [
+      ["05:10","05:17","05:22","05:27","05:37"],
+      ["06:10","06:17","06:22","06:27","06:37"],
+      ["07:10","07:17","07:22","07:27","07:37"]
+    ], "아이파크 도착 약 +10분 추정");
+  addRoute(ROUTES, "1캠프 퇴근 (토/공휴일)", SA,
+    ["camp1","lh17","hive","herium","ipark"],
+    [
+      ["00:10","00:17","00:22","00:27","00:37"],
+      ["14:05","14:12","14:17","14:23","14:33"],
+      ["14:10","14:17","14:22","14:27","14:37"],
+      ["17:40","17:47","17:52","17:57","18:07"],
+      ["22:10","22:17","22:22","22:27","22:37"],
+      ["23:10","23:17","23:22","23:27","23:37"]
+    ], "아이파크 도착 약 +10분 추정");
+
+  // (사진7) 1캠프 출발 → 아이파크 직통 퇴근
+  addRoute(ROUTES, "1캠프 → 아이파크 직통 퇴근 (평일)", WD,
+    ["camp1","ipark"],
+    [
+      ["16:10","16:25"], ["17:05","17:20"], ["18:05","18:20"],
+      ["19:05","19:20"], ["20:10","20:25"]
+    ], "도착 약 +15분 추정");
+  addRoute(ROUTES, "1캠프 → 아이파크 직통 퇴근 (토/공휴일)", SA,
+    ["camp1","ipark"],
+    [
+      ["15:15","15:30"], ["16:05","16:20"], ["17:05","17:20"]
+    ], "도착 약 +15분 추정");
+
+  // (사진11·12) 3. 아이파크, 헤리움 평일 퇴근 셔틀 (고덕LH17 → 헤리움 → 평택2캠프 → 아이파크)
+  addRoute(ROUTES, "3. 평일 퇴근 셔틀 (화~금 새벽)", TF,
+    ["lh17","herium","camp2","ipark"],
+    [
+      ["00:10","00:15","00:20","00:30"],
+      ["04:50","04:55","05:00","05:10"],
+      ["05:30","05:35","05:40","05:50"],
+      ["07:30","07:35","07:40","07:50"],
+      ["08:00","08:05","08:10","08:20"]
+    ], "월요일 미운행");
+  addRoute(ROUTES, "3. 평일 퇴근 셔틀 (45인승)", WD,
+    ["lh17","herium","camp2","ipark"],
+    [
+      ["14:10","14:15","14:20","14:30"], ["14:30","14:35","14:40","14:50"],
+      ["15:00","15:05","15:10","15:20"], ["15:20","15:25","15:30","15:40"],
+      ["16:10","16:15","16:20","16:30"], ["16:15","16:20","16:25","16:35"],
+      ["16:35","16:40","16:45","16:55"], ["16:40","16:45","16:50","17:00"],
+      ["16:45","16:50","16:55","17:05"], ["17:00","17:05","17:10","17:20"],
+      ["17:05","17:10","17:15","17:25"], ["17:10","17:15","17:20","17:30"],
+      ["17:20","17:25","17:30","17:40"], ["17:25","17:30","17:35","17:45"],
+      ["17:40","17:45","17:50","18:00"], ["17:50","17:55","18:00","18:10"],
+      ["18:05","18:10","18:15","18:25"], ["18:10","18:15","18:20","18:30"],
+      ["18:20","18:25","18:30","18:40"], ["18:30","18:35","18:40","18:50"],
+      ["18:45","18:50","18:55","19:05"], ["19:05","19:10","19:15","19:25"],
+      ["19:10","19:15","19:20","19:30"], ["19:25","19:30","19:35","19:45"],
+      ["19:40","19:45","19:50","20:00"], ["19:55","20:00","20:05","20:15"],
+      ["20:10","20:15","20:20","20:30"], ["20:30","20:35","20:40","20:50"],
+      ["20:50","20:55","21:00","21:10"], ["21:10","21:15","21:20","21:30"],
+      ["21:40","21:45","21:50","22:00"], ["22:10","22:15","22:20","22:30"],
+      ["22:40","22:45","22:50","23:00"], ["23:10","23:15","23:20","23:30"]
+    ], "고덕LH17 → 헤리움 → 평택2캠프 → 아이파크");
+
+  // (사진14) 4. 아이파크, 헤리움 주말 퇴근 셔틀
+  addRoute(ROUTES, "4. 토요일 퇴근 셔틀 (45인승)", SA,
+    ["lh17","herium","camp2","ipark"],
+    [
+      ["00:10","00:15","00:20","00:30"], ["05:30","05:35","05:40","05:50"],
+      ["07:30","07:35","07:40","07:50"], ["11:10","11:15","11:20","11:30"],
+      ["11:30","11:35","11:40","11:50"], ["14:30","14:35","14:40","14:50"],
+      ["15:00","15:05","15:10","15:20"], ["16:10","16:15","16:20","16:30"],
+      ["16:15","16:20","16:25","16:35"], ["16:20","16:25","16:30","16:40"],
+      ["16:30","16:35","16:40","16:50"], ["16:40","16:45","16:50","17:00"],
+      ["16:55","17:00","17:05","17:15"], ["17:10","17:15","17:20","17:30"],
+      ["17:30","17:35","17:40","17:50"], ["18:20","18:25","18:30","18:40"],
+      ["19:15","19:20","19:25","19:35"]
+    ], "고덕LH17 → 헤리움 → 평택2캠프 → 아이파크");
+  addRoute(ROUTES, "4. 일요일 퇴근 셔틀", SU,
+    ["lh17","herium","camp2","ipark"],
+    [["05:20","05:25","05:30","05:40"]], "일요일 운행");
+
+  // (사진13) 5. 지제역 평일 출/퇴근
+  addRoute(ROUTES, "5. 지제역 평일 출근", WD,
+    ["jije","campopp","camp2"],
+    [["06:10","06:20","06:25"], ["06:30","06:40","06:45"], ["07:15","07:25","07:30"]], "지제역(2번출구)");
+  addRoute(ROUTES, "5. 지제역 평일 퇴근", WD,
+    ["lh17","camp2","jije"],
+    [
+      ["15:50","15:55","16:10"], ["16:10","16:15","16:30"],
+      ["16:30","16:35","16:50"], ["17:20","17:25","17:40"]
+    ], "15:50분차 감차 주의");
+
+  // (사진15) 6. 지제역 토요일 퇴근
+  addRoute(ROUTES, "6. 지제역 토요일 퇴근", SA,
+    ["lh17","camp2","jije"],
+    [
+      ["11:40","11:45","12:00"], ["15:50","15:55","16:10"], ["16:10","16:15","16:30"],
+      ["16:30","16:35","16:50"], ["16:40","16:45","17:00"]
+    ], "토요일 출근은 미운행");
+
+  // (사진9) 1캠프 ↔ LH17단지 맞은편 (평택캠프)
+  addRoute(ROUTES, "1캠프 ↔ LH17 (평일)", WD,
+    ["camp1","lh17"],
+    [
+      ["16:00","16:07"], ["16:30","16:37"], ["17:40","17:47"], ["17:50","17:57"],
+      ["18:15","18:22"], ["18:30","18:37"], ["19:10","19:17"], ["19:20","19:27"],
+      ["20:10","20:17"], ["21:10","21:17"]
+    ], "평일");
+  addRoute(ROUTES, "1캠프 ↔ LH17 (토요일)", SA,
+    ["camp1","lh17"],
+    [
+      ["15:10","15:17"], ["15:40","15:47"], ["16:10","16:17"],
+      ["16:25","16:32"], ["16:45","16:52"], ["17:10","17:17"]
+    ], "토요일");
+
+  // (사진8) 서정리역/하이브/CU → 1단지승강장
+  addRoute(ROUTES, "서정리역·하이브·CU → 1단지 (평일)", WD,
+    ["seojeong","hive","cu","camp1"],
+    [
+      ["05:30","05:51","05:57","06:01"], ["05:50","06:15","06:21","06:25"],
+      ["06:05","06:25","06:31","06:35"], ["06:25","06:46","06:51","06:55"],
+      ["06:40","07:02","07:08","07:12"], ["07:05","07:30","07:34","07:38"]
+    ], "서정리역 출발");
+
+  // (사진16) 평택캠프 ↔ 1캠프 (N2 경유, 평일)
+  addRoute(ROUTES, "평택캠프 ↔ 1캠프 (N2 경유, 평일)", WD,
+    ["campopp","n2","camp1"],
+    [
+      ["09:00","09:05","09:20"], ["09:30","09:35","09:50"], ["10:00","10:05","10:20"],
+      ["10:30","10:35","10:50"], ["11:00","11:05","11:20"], ["11:30","11:35","11:50"],
+      ["13:00","13:05","13:20"], ["13:30","13:35","13:50"], ["14:00","14:05","14:20"],
+      ["14:30","14:35","14:50"], ["15:00","15:05","15:20"], ["15:30","15:35","15:50"]
+    ], "12:00~13:00 승무원 휴게");
+
+  // ── 4. 헬퍼 ──
+  const pad = n => String(n).padStart(2, "0");
+  const toMin = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  const fromMin = m => {
+    const x = ((m % 1440) + 1440) % 1440;
+    return pad(Math.floor(x / 60)) + ":" + pad(x % 60);
+  };
+  const isoDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const dayKeyOf = d => ["sun","mon","tue","wed","thu","fri","sat"][d.getDay()];
+  const dayKor = d => ["일","월","화","수","목","금","토"][d.getDay()];
+
+  function getPrep() {
+    const v = parseInt(localStorage.getItem("cm_prep_min") || "25", 10);
+    return isNaN(v) ? 25 : v;
+  }
+  function getWalk() {
+    const v = parseInt(localStorage.getItem("cm_walk_min") || "10", 10);
+    return isNaN(v) ? 10 : v;
+  }
+
+  function queryBuses(fromId, toId, dayKeyFilter, includeAltCamp) {
+    const out = [];
+    const fromSet = (includeAltCamp && fromId === "camp1") ? ["camp1","campopp"] : [fromId];
+    const toSet   = (includeAltCamp && toId === "camp1")   ? ["camp1","campopp"] : [toId];
+    ROUTES.forEach(r => {
+      if (dayKeyFilter && !r.days.includes(dayKeyFilter)) return;
+      let fi = -1, ti = -1;
+      for (let i = 0; i < r.stops.length; i++) {
+        if (fi === -1 && fromSet.includes(r.stops[i].id)) fi = i;
+        else if (fi !== -1 && toSet.includes(r.stops[i].id)) { ti = i; break; }
+      }
+      if (fi !== -1 && ti !== -1 && ti > fi) {
+        out.push({
+          dep: r.stops[fi].t,
+          arr: r.stops[ti].t,
+          depMin: toMin(r.stops[fi].t),
+          name: r.name,
+          note: r.note,
+          fromId: r.stops[fi].id,
+          toId: r.stops[ti].id
+        });
+      }
+    });
+    // deduplicate same dep+arr+name
+    const seen = new Set();
+    return out
+      .filter(b => {
+        const k = b.dep + "|" + b.arr + "|" + b.name;
+        if (seen.has(k)) return false;
+        seen.add(k); return true;
+      })
+      .sort((a, b) => a.depMin - b.depMin);
+  }
+
+  function pickGoBusForShift(shiftStartMin, dayKey) {
+    const buses = queryBuses("ipark", "camp1", dayKey, true);
+    const targetArr = shiftStartMin - 15; // 최소 15분 여유 도착
+    const fit = buses.filter(b => toMin(b.arr) <= targetArr && toMin(b.arr) >= shiftStartMin - 120);
+    if (fit.length) return fit[fit.length - 1];
+    const anyBefore = buses.filter(b => toMin(b.arr) <= shiftStartMin);
+    return anyBefore.length ? anyBefore[anyBefore.length - 1] : null;
+  }
+
+  function pickLeaveBusForShift(shiftEndMin, dayKey) {
+    const endMod = shiftEndMin % 1440;
+    const buses = queryBuses("camp1", "ipark", dayKey, true);
+    const after = buses.filter(b => b.depMin >= endMod && b.depMin <= endMod + 120);
+    if (after.length) return after[0];
+    return buses.find(b => b.depMin >= endMod) || buses[0] || null;
+  }
+
+  // ── 5. DOM & 상태 ──
+  const selFrom = document.getElementById("selFrom");
+  const selTo   = document.getElementById("selTo");
+
+  STOPS.forEach(s => {
+    selFrom.add(new Option(s.name, s.id));
+    selTo.add(new Option(s.name, s.id));
+  });
+  selFrom.value = "ipark";
+  selTo.value   = "camp1";
+
+  let mode = "go"; // "go" | "leave"
+
+  function activeDayKey(now) {
+    return dayKeyOf(now);
+  }
+
+  function renderHero(now) {
+    const prep = getPrep(), walk = getWalk(), lead = prep + walk;
+    document.getElementById("alarmLabel").textContent = `기상 알람 (준비 ${prep}분 + 도보 ${walk}분)`;
+
+    const todayStr = isoDate(now);
+    const todayCode = MY_SCHEDULE[todayStr] || "휴무";
+    const todayInfo = SHIFT_INFO[todayCode] || SHIFT_INFO["휴무"];
+
+    // 다음 근무일 찾기 (오늘이 휴무거나 퇴근 후라면 내일/다음 근무)
+    let targetDate = now;
+    let targetCode = todayCode;
+    let targetLabelPrefix = "오늘";
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    if (todayInfo.start === null || nowMin >= todayInfo.end) {
+      for (let i = 1; i <= 7; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+        const c = MY_SCHEDULE[isoDate(d)] || "휴무";
+        if (SHIFT_INFO[c] && SHIFT_INFO[c].start !== null) {
+          targetDate = d;
+          targetCode = c;
+          targetLabelPrefix = i === 1 ? "내일출근" : `${d.getMonth()+1}/${d.getDate()}(${dayKor(d)})`;
+          break;
+        }
+      }
+    }
+
+    const tInfo = SHIFT_INFO[targetCode] || SHIFT_INFO["휴무"];
+    const badge = document.getElementById("targetShiftBadge");
+    badge.textContent = `${targetLabelPrefix} · ${tInfo.label} (${tInfo.text})`;
+    badge.classList.toggle("off", tInfo.start === null);
+    const subEl = document.getElementById("targetShiftSub");
+    subEl.textContent = `오늘(${now.getMonth()+1}/${now.getDate()} ${dayKor(now)})은 ${todayInfo.label}`;
+    subEl.classList.toggle("is-off", todayInfo.start === null);
+
+    if (tInfo.start !== null) {
+      const dk = dayKeyOf(targetDate);
+      const goBus = pickGoBusForShift(tInfo.start, dk);
+      const lvBus = pickLeaveBusForShift(tInfo.end, dk);
+
+      if (goBus) {
+        const wake = fromMin(goBus.depMin - lead);
+        const goBusesAll = queryBuses("ipark", "camp1", dk, true);
+        const nearDeps = [];
+        for (const nb of goBusesAll) {
+          if (Math.abs(nb.depMin - goBus.depMin) <= 10 && !nearDeps.includes(nb.dep)) {
+            nearDeps.push(nb.dep);
+          }
+        }
+        const depLabel = nearDeps.length ? nearDeps.join(" / ") : goBus.dep;
+        document.getElementById("alarmTime").textContent = wake;
+        document.getElementById("alarmMeta").textContent = `아이파크 출발 ${depLabel}`;
+        document.getElementById("sumGoDep").textContent = goBus.dep;
+        document.getElementById("sumGoSub").textContent = `${goBus.arr} 도착 · ${targetLabelPrefix}`;
+      } else {
+        document.getElementById("alarmTime").textContent = fromMin(tInfo.start - lead - 20);
+        document.getElementById("alarmMeta").textContent = `${targetLabelPrefix} 운행 셔틀 없음 (${tInfo.label})`;
+        document.getElementById("sumGoDep").textContent = "미운행";
+        document.getElementById("sumGoSub").textContent = `${targetLabelPrefix} 셔틀 없음`;
+      }
+
+      if (lvBus) {
+        document.getElementById("sumLeaveDep").textContent = lvBus.dep;
+        document.getElementById("sumLeaveSub").textContent = `${lvBus.arr} 아이파크 도착`;
+      } else {
+        document.getElementById("sumLeaveDep").textContent = "-";
+        document.getElementById("sumLeaveSub").textContent = "시간표 확인 필요";
+      }
+    } else {
+      document.getElementById("alarmTime").textContent = "휴무";
+      document.getElementById("alarmMeta").textContent = "예정된 근무가 없어요";
+      document.getElementById("sumGoDep").textContent = "-";
+      document.getElementById("sumLeaveDep").textContent = "-";
+    }
+
+    // 7일 미니 근무표
+    const ws = document.getElementById("weekStrip");
+    ws.innerHTML = "";
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      const c = MY_SCHEDULE[isoDate(d)] || "휴무";
+      const el = document.createElement("div");
+      el.className = "wday" + (i === 0 ? " today" : "");
+      el.innerHTML = `<div class="wd-d">${d.getMonth()+1}/${d.getDate()}(${dayKor(d)})</div><div class="wd-s">${c}</div>`;
+      ws.appendChild(el);
+    }
+  }
+
+  function renderList(now) {
+    const dk = activeDayKey(now);
+    const fromId = selFrom.value;
+    const toId = selTo.value;
+    const lead = getPrep() + getWalk();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    const fromName = (STOPS.find(s => s.id === fromId) || {}).name || fromId;
+    const toName   = (STOPS.find(s => s.id === toId) || {}).name || toId;
+    const todayTypeTxt = dk === "sat" ? "토요일" : dk === "sun" ? "일요일" : "평일";
+    const dayLabel = `오늘(${now.getMonth()+1}/${now.getDate()} ${dayKor(now)} · ${todayTypeTxt})`;
+    document.getElementById("listTitle").textContent = `${fromName.split(" ")[0]} → ${toName.split(" ")[0]} · ${dayLabel}`;
+
+    const buses = queryBuses(fromId, toId, dk, true);
+    const listEl = document.getElementById("busList");
+    listEl.innerHTML = "";
+
+    if (!buses.length) {
+      listEl.innerHTML = `<div class="empty-box">선택한 구간(${dayLabel})의 직통 셔틀 시간이 없어요.<br>다른 정류장을 선택해 보세요.</div>`;
+      return;
+    }
+
+    let nextIdx = buses.findIndex(b => b.depMin >= nowMin);
+
+    let rendered = 0;
+    buses.forEach((b, idx) => {
+      if (b.depMin < nowMin) return;
+      const isNext = idx === nextIdx;
+      const diff = b.depMin - nowMin;
+      const diffTxt = diff === 0 ? "곧 출발" : diff < 60 ? `${diff}분 후` : `${Math.floor(diff/60)}시간 ${diff%60}분 후`;
+
+      const item = document.createElement("div");
+      item.className = "bus-item" + (isNext ? " next" : "");
+      const wakeHtml = (fromId === "ipark") ? `<div class="bus-wake">기상 ${fromMin(b.depMin - lead)}</div>` : `<div class="bus-wake">${b.arr} 도착</div>`;
+      item.innerHTML = `
+        <div class="bus-dep">${b.dep}</div>
+        <div class="bus-info">
+          <div class="route-name">${b.name}</div>
+          <div class="route-sub">${b.note || "정류장 확인 후 탑승"}</div>
+        </div>
+        <div class="bus-right">
+          <span class="bus-left">${diffTxt}</span>
+          ${wakeHtml}
+        </div>
+      `;
+      listEl.appendChild(item);
+      rendered++;
+    });
+
+    if (!rendered) {
+      listEl.innerHTML = `<div class="empty-box">오늘 남은 셔틀이 없어요.</div>`;
+    }
+  }
+
+  function refresh() {
+    const now = new Date();
+    renderHero(now);
+    renderList(now);
+  }
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById("btnNowGo").classList.toggle("active", m === "go");
+    document.getElementById("btnNowLeave").classList.toggle("active", m === "leave");
+    if (m === "go") { selFrom.value = "ipark"; selTo.value = "camp1"; }
+    else if (m === "leave") { selFrom.value = "camp1"; selTo.value = "ipark"; }
+    refresh();
+  }
+
+  document.getElementById("btnNowGo").addEventListener("click", () => setMode("go"));
+  document.getElementById("btnNowLeave").addEventListener("click", () => setMode("leave"));
+  document.getElementById("btnSwap").addEventListener("click", () => {
+    const tmp = selFrom.value; selFrom.value = selTo.value; selTo.value = tmp;
+    refresh();
+  });
+  selFrom.addEventListener("change", refresh);
+  selTo.addEventListener("change", refresh);
+
+  // 앱 시작 시 오늘 근무표 + 휴대폰 현재 시간 비교: 출근 후 3시간(180분)이 지났으면 자동으로 퇴근 방향(1캠프 → 아이파크)
+  (function autoSetInitialRoute() {
+    const now = new Date();
+    const todayInfo = SHIFT_INFO[MY_SCHEDULE[isoDate(now)] || "휴무"] || SHIFT_INFO["휴무"];
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    if (todayInfo.start !== null && nowMin >= todayInfo.start + 180) {
+      setMode("leave");
+    } else {
+      setMode("go");
+    }
+  })();
+
+  setInterval(refresh, 30000);
+})();
+</script>
+<div class="web-toast" id="webToast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  "use strict";
+  var btn = document.getElementById("btnWebAlarm");
+  var toast = document.getElementById("webToast");
+  var timer = null;
+  btn.addEventListener("click", function () {
+    toast.textContent = "기상 알람은 피클 앱의 [출.퇴근]에서 설정할 수 있어요";
+    toast.classList.add("show");
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove("show"); }, 3200);
+  });
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
