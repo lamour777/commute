@@ -889,7 +889,8 @@
           `${pName}님, 기분 좋은 연차 날! 푹 쉬시고 행복한 시간 보내세요 ✨`
         ]
       };
-      const tCodeForCheer = (typeof selectedIso !== "undefined" && selectedIso) ? (MY_SCHEDULE[selectedIso] || "휴무") : todayCode;
+      const todayStrTmp = isoDate(now);
+      const tCodeForCheer = (typeof selectedIso !== "undefined" && selectedIso) ? (MY_SCHEDULE[selectedIso] || "휴무") : (MY_SCHEDULE[todayStrTmp] || "휴무");
       const pool = shiftCheers[tCodeForCheer] || shiftCheers["주간"];
       const nextMsg = pool[daySeed % pool.length];
       if (cheerEl.textContent !== nextMsg) cheerEl.textContent = nextMsg;
