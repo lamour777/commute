@@ -345,6 +345,10 @@
   .picker-name { font-size: 14.5px; font-weight: 700; }
   .picker-role { font-size: 12px; color: var(--muted); margin-left: 8px; }
   .picker-check { font-size: 14px; font-weight: 800; color: var(--primary); }
+
+  .wday { cursor: pointer; transition: transform .1s, border-color .15s, background .15s; }
+  .wday:active { transform: scale(.96); }
+  .wday.selected { border-color: var(--primary); background: var(--primary-bg); box-shadow: 0 0 0 1px var(--primary) inset; }
 </style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="출.퇴근 · 평택 P5 셔틀버스">
@@ -817,6 +821,7 @@
   selTo.value   = "camp1";
 
   let mode = "go"; // "go" | "leave"
+  let selectedIso = null; // null = 자동(오늘/다음 출근일), YYYY-MM-DD = 사용자가 선택한 날짜
 
   function activeDayKey(now) {
     return dayKeyOf(now);
@@ -832,13 +837,22 @@
     const todayCode = MY_SCHEDULE[todayStr] || "휴무";
     const todayInfo = SHIFT_INFO[todayCode] || SHIFT_INFO["휴무"];
 
-    // 다음 근무일 찾기 (오늘이 휴무거나 퇴근 후라면 내일/다음 근무)
+    // 다음 근무일 찾기 (직접 요일 박스를 누르면 해당 날짜 기준!)
     let targetDate = now;
     let targetCode = todayCode;
     let targetLabelPrefix = "오늘";
     const nowMin = now.getHours() * 60 + now.getMinutes();
 
-    if (todayInfo.start === null || nowMin >= todayInfo.end) {
+    if (selectedIso) {
+      const [yy, mm, dd] = selectedIso.split("-").map(Number);
+      targetDate = new Date(yy, mm - 1, dd);
+      targetCode = MY_SCHEDULE[selectedIso] || "휴무";
+      const diffDays = Math.round((new Date(yy, mm - 1, dd) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+      const tCheck = SHIFT_INFO[targetCode] || SHIFT_INFO["휴무"];
+      if (diffDays === 0) targetLabelPrefix = "오늘";
+      else if (diffDays === 1 && tCheck.start !== null) targetLabelPrefix = "내일출근";
+      else targetLabelPrefix = `${mm}/${dd}(${dayKor(targetDate)})`;
+    } else if (todayInfo.start === null || nowMin >= todayInfo.end) {
       for (let i = 1; i <= 7; i++) {
         const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
         const c = MY_SCHEDULE[isoDate(d)] || "휴무";
@@ -893,27 +907,40 @@
         document.getElementById("sumLeaveSub").textContent = "시간표 확인 필요";
       }
     } else {
-      document.getElementById("alarmTime").textContent = "휴무";
-      document.getElementById("alarmMeta").textContent = "예정된 근무가 없어요";
+      document.getElementById("alarmTime").textContent = tInfo.label;
+      document.getElementById("alarmMeta").textContent = `${targetLabelPrefix} · 예정된 근무가 없어요`;
       document.getElementById("sumGoDep").textContent = "-";
+      document.getElementById("sumGoSub").textContent = tInfo.label;
       document.getElementById("sumLeaveDep").textContent = "-";
+      document.getElementById("sumLeaveSub").textContent = tInfo.label;
     }
 
-    // 7일 미니 근무표
+    // 7일 미니 근무표 (눌러서 해당 날짜 기상·셔틀 시간표 확인)
     const ws = document.getElementById("weekStrip");
     ws.innerHTML = "";
+    const activeIso = selectedIso || isoDate(targetDate);
     for (let i = 0; i < 7; i++) {
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-      const c = MY_SCHEDULE[isoDate(d)] || "휴무";
+      const dIso = isoDate(d);
+      const c = MY_SCHEDULE[dIso] || "휴무";
       const el = document.createElement("div");
-      el.className = "wday" + (i === 0 ? " today" : "");
+      el.className = "wday" + (i === 0 ? " today" : "") + (dIso === activeIso ? " selected" : "");
       el.innerHTML = `<div class="wd-d">${d.getMonth()+1}/${d.getDate()}(${dayKor(d)})</div><div class="wd-s">${c}</div>`;
+      el.addEventListener("click", () => {
+        selectedIso = (dIso === selectedIso) ? null : dIso;
+        refresh();
+      });
       ws.appendChild(el);
     }
   }
 
   function renderList(now) {
-    const dk = activeDayKey(now);
+    const todayIso = isoDate(now);
+    const isOtherDay = Boolean(selectedIso && selectedIso !== todayIso);
+    const listDate = isOtherDay
+      ? (() => { const [yy, mm, dd] = selectedIso.split("-").map(Number); return new Date(yy, mm - 1, dd); })()
+      : now;
+    const dk = isOtherDay ? dayKeyOf(listDate) : activeDayKey(now);
     const fromId = selFrom.value;
     const toId = selTo.value;
     const lead = (() => { const s = Number(localStorage.getItem("cm_lead_min")); return (s === 30 || s === 60) ? s : (getPrep() + getWalk()); })();
@@ -921,8 +948,10 @@
 
     const fromName = (STOPS.find(s => s.id === fromId) || {}).name || fromId;
     const toName   = (STOPS.find(s => s.id === toId) || {}).name || toId;
-    const todayTypeTxt = dk === "sat" ? "토요일" : dk === "sun" ? "일요일" : "평일";
-    const dayLabel = `오늘(${now.getMonth()+1}/${now.getDate()} ${dayKor(now)} · ${todayTypeTxt})`;
+    const dayTypeTxt = dk === "sat" ? "토요일" : dk === "sun" ? "일요일" : "평일";
+    const dayLabel = isOtherDay
+      ? `${listDate.getMonth()+1}/${listDate.getDate()} ${dayKor(listDate)} · ${dayTypeTxt}`
+      : `오늘(${now.getMonth()+1}/${now.getDate()} ${dayKor(now)} · ${dayTypeTxt})`;
     document.getElementById("listTitle").textContent = `${fromName.split(" ")[0]} → ${toName.split(" ")[0]} · ${dayLabel}`;
 
     const buses = queryBuses(fromId, toId, dk, true);
@@ -934,14 +963,16 @@
       return;
     }
 
-    let nextIdx = buses.findIndex(b => b.depMin >= nowMin);
+    let nextIdx = isOtherDay ? 0 : buses.findIndex(b => b.depMin >= nowMin);
 
     let rendered = 0;
     buses.forEach((b, idx) => {
-      if (b.depMin < nowMin) return;
+      if (!isOtherDay && b.depMin < nowMin) return;
       const isNext = idx === nextIdx;
       const diff = b.depMin - nowMin;
-      const diffTxt = diff === 0 ? "곧 출발" : diff < 60 ? `${diff}분 후` : `${Math.floor(diff/60)}시간 ${diff%60}분 후`;
+      const diffTxt = isOtherDay
+        ? (b.arr + " 도착")
+        : (diff === 0 ? "곧 출발" : diff < 60 ? `${diff}분 후` : `${Math.floor(diff/60)}시간 ${diff%60}분 후`);
 
       const item = document.createElement("div");
       item.className = "bus-item" + (isNext ? " next" : "");
