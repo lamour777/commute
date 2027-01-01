@@ -506,7 +506,6 @@
         <label for="pickerStopSel">탑승지 선택</label>
         <select id="pickerStopSel" aria-label="탑승지 선택"></select>
       </div>
-      <button type="button" class="picker-apply" id="pickerApply">적용</button>
     </div>
   </div>
 </div>
@@ -1298,11 +1297,30 @@
     }
   })();
 
-  // ── 직원 · 탑승지 선택 모달 (이름 + 탑승지 2개 드롭다운) ──
+  // ── 직원 · 탑승지 선택 모달 (이름 + 탑승지 2개 드롭다운, 선택 즉시 적용) ──
   const pickerBg = document.getElementById("pickerBg");
   const pickerPersonSel = document.getElementById("pickerPersonSel");
   const pickerStopSel = document.getElementById("pickerStopSel");
-  const pickerApply = document.getElementById("pickerApply");
+
+  function applyPickerSelection() {
+    const chosenId = pickerPersonSel.value;
+    const chosenStop = pickerStopSel.value;
+    const m = TEAM_ROSTER.find(x => x.id === chosenId) || TEAM_ROSTER[0];
+    activePersonId = m.id;
+    activeHomeStop = (chosenStop && chosenStop !== "camp1") ? chosenStop : getPersonHomeStop(m);
+    homeStopMap[m.id] = activeHomeStop;
+    MY_SCHEDULE = m.s;
+    try {
+      localStorage.setItem("cm_person_id", m.id);
+      localStorage.setItem("cm_home_stop", activeHomeStop);
+      localStorage.setItem("cm_home_map", JSON.stringify(homeStopMap));
+    } catch (e) {}
+    renderPicker();
+    const now = new Date();
+    const tInfo = SHIFT_INFO[MY_SCHEDULE[isoDate(now)] || "휴무"] || SHIFT_INFO["휴무"];
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    setMode(tInfo.start !== null && nowMin >= tInfo.start + 180 ? "leave" : "go");
+  }
 
   function renderPicker() {
     pickerPersonSel.innerHTML = "";
@@ -1331,31 +1349,9 @@
     if (stopId && stopId !== "camp1") {
       pickerStopSel.value = stopId;
     }
+    applyPickerSelection();
   });
-  let applyFeedbackTimer = null;
-  pickerApply.addEventListener("click", () => {
-    const chosenId = pickerPersonSel.value;
-    const chosenStop = pickerStopSel.value;
-    const m = TEAM_ROSTER.find(x => x.id === chosenId) || TEAM_ROSTER[0];
-    activePersonId = m.id;
-    activeHomeStop = (chosenStop && chosenStop !== "camp1") ? chosenStop : getPersonHomeStop(m);
-    homeStopMap[m.id] = activeHomeStop;
-    MY_SCHEDULE = m.s;
-    try {
-      localStorage.setItem("cm_person_id", m.id);
-      localStorage.setItem("cm_home_stop", activeHomeStop);
-      localStorage.setItem("cm_home_map", JSON.stringify(homeStopMap));
-    } catch (e) {}
-    // 드롭다운 안의 '이름 (파트_탑승지)'도 즉시 갱신하고 창은 닫지 않고 유지!
-    renderPicker();
-    const now = new Date();
-    const tInfo = SHIFT_INFO[MY_SCHEDULE[isoDate(now)] || "휴무"] || SHIFT_INFO["휴무"];
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-    setMode(tInfo.start !== null && nowMin >= tInfo.start + 180 ? "leave" : "go");
-    pickerApply.textContent = "적용됨 ✓";
-    if (applyFeedbackTimer) clearTimeout(applyFeedbackTimer);
-    applyFeedbackTimer = setTimeout(() => { pickerApply.textContent = "적용"; }, 1200);
-  });
+  pickerStopSel.addEventListener("change", applyPickerSelection);
   function openPicker() {
     renderPicker();
     pickerBg.classList.add("open");
