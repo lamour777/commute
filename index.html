@@ -861,41 +861,117 @@
     const cheerEl = document.getElementById("alarmCheer");
     if (cheerEl) {
       const pName = getActivePerson().name;
-      const daySeed = now.getDate() + now.getMonth() * 31;
+      const todayStrTmp = isoDate(now);
+      const tCodeForCheer = (typeof selectedIso !== "undefined" && selectedIso) ? (MY_SCHEDULE[selectedIso] || "휴무") : (MY_SCHEDULE[todayStrTmp] || "휴무");
       const shiftCheers = {
         "1Shift": [
           `${pName}님, 이른 새벽 출근 화이팅! 오늘도 무사고 안전 하루 되세요 💪`,
-          `${pName}님, 상쾌한 아침이에요! 따뜻하게 챙겨 입으시고 안전 출근하세요 ☕`,
-          `${pName}님, 오늘도 멋지게 출발! 셔틀 시간 딱 맞춰 가볍게 가세요 🚌`
+          `${pName}님, 상쾌한 새벽이에요! 따뜻하게 챙겨 입으시고 안전 출근하세요 ☕`,
+          `${pName}님, 오늘도 멋지게 출발! 셔틀 시간 딱 맞춰 가볍게 가세요 🚌`,
+          `${pName}님, 새벽 공기 차가워요. 목 따뜻하게 하시고 오늘도 화이팅 🧣`,
+          `${pName}님, 남들보다 일찍 여는 하루! 오늘도 든든하게 응원합니다 ✨`,
+          `${pName}님, 졸음 싹 날리는 따뜻한 커피 한 잔과 함께 안전 출근하세요 ☕`,
+          `${pName}님, 오늘 하루도 작은 확인 한 번 더! 무사고 화이팅이에요 👍`,
+          `${pName}님, 이른 아침에도 늘 고생 많으세요. 힘찬 하루 보내세요 🌅`,
+          `${pName}님, 오늘도 차분하고 안전하게! 퇴근길까지 응원할게요 😊`,
+          `${pName}님, 새벽길 조심해서 타시고 오늘도 기분 좋게 출발하세요 🚌`
         ],
         "주간": [
           `${pName}님, 오늘 주간 근무도 활기차게 화이팅! 무사고 하루 응원해요 😊`,
-          `${pName}님, 좋은 하루예요! 오늘도 건강하고 안전하게 다녀오세요 ✨`
+          `${pName}님, 좋은 아침이에요! 오늘도 건강하고 안전하게 다녀오세요 ✨`,
+          `${pName}님, 기분 좋은 하루 시작! 오늘도 여유 있고 안전하게 화이팅 👍`,
+          `${pName}님, 물 자주 챙겨 드시고 컨디션 좋은 하루 보내세요 💧`,
+          `${pName}님, 오늘도 작은 안전 수칙 하나가 큰 든든함이 돼요! 화이팅 💪`,
+          `${pName}님, 밝은 아침 햇살처럼 오늘 하루도 환하게 보내세요 ☀️`,
+          `${pName}님, 바쁜 하루여도 잠깐씩 숨 고르며 안전하게 다녀오세요 🌿`,
+          `${pName}님, 오늘도 믿음직한 안전팀 화이팅! 무사고 하루 기원해요 🙌`,
+          `${pName}님, 점심 맛있게 드시고 오후까지 힘차게 화이팅하세요 🍱`,
+          `${pName}님, 오늘도 웃을 일 가득한 안전한 하루 되세요 😊`
         ],
         "주간2": [
           `${pName}님, 오늘도 든든하게 화이팅! 여유 있게 안전 출근하세요 👍`,
-          `${pName}님, 기분 좋은 하루 보내시고 퇴근까지 안전하게 다녀오세요 😊`
+          `${pName}님, 기분 좋은 하루 보내시고 퇴근까지 안전하게 다녀오세요 😊`,
+          `${pName}님, 오전 여유로 충전 꾹! 오늘도 무사고 하루 응원해요 ✨`,
+          `${pName}님, 따뜻하게 챙기시고 오늘도 차분하게 안전 근무하세요 ☀️`,
+          `${pName}님, 셔틀 놓치지 않게 가볍게 출발! 오늘도 화이팅 🚌`,
+          `${pName}님, 중간중간 스트레칭 한 번씩! 건강한 하루 보내세요 🌿`,
+          `${pName}님, 오늘도 꼼꼼하게 안전 확인! 힘차게 응원합니다 💪`,
+          `${pName}님, 식사 거르지 마시고 든든하게 하루 보내세요 🍱`,
+          `${pName}님, 오늘 하루도 매끄럽고 기분 좋게 마무리되길 바랄게요 🙌`,
+          `${pName}님, 언제나 안전이 1순위! 오늘도 무사고 화이팅이에요 😊`
         ],
         "2S기본": [
           `${pName}님, 오후 근무도 힘내세요! 끝까지 안전하게 화이팅 🔥`,
-          `${pName}님, 든든하게 식사 챙기시고 무사고 하루 보내세요 🙌`
+          `${pName}님, 든든하게 식사 챙기시고 무사고 하루 보내세요 🙌`,
+          `${pName}님, 해 질 녘부터 밤까지 수고 많으세요. 오늘도 응원해요 ✨`,
+          `${pName}님, 저녁 공기 쌀쌀해져요. 겉옷 챙기시고 안전 출근하세요 🧣`,
+          `${pName}님, 오늘도 집중력 꽉! 퇴근길까지 안전하게 화이팅 💪`,
+          `${pName}님, 늦은 시간까지 현장 지키느라 정말 멋지세요 👍`,
+          `${pName}님, 따뜻한 음료 한 잔으로 기분 좋게 출발해 보세요 ☕`,
+          `${pName}님, 급할수록 한 번 더 확인! 오늘도 무사고 하루 되세요 😊`,
+          `${pName}님, 밤길 귀가까지 안전하게! 늘 응원하고 있어요 🌙`,
+          `${pName}님, 오늘 하루도 무사히, 기분 좋게 마무리되길 바랄게요 🌿`
         ],
         "2S연장": [
-          `${pName}님, 야간 근무 정말 고생 많으세요! 컨디션 챙기며 안전하게 화이팅 🌙`,
-          `${pName}님, 밤길 안전 운전·안전 작업! 오늘도 응원합니다 💪`
+          `${pName}님, 야간 근무 정말 고생 많으세요! 컨디션 챙기며 화이팅 🌙`,
+          `${pName}님, 밤길 안전 운전·안전 작업! 오늘도 든든하게 응원해요 💪`,
+          `${pName}님, 모두 잠든 밤 현장을 지켜 주셔서 감사합니다 ✨`,
+          `${pName}님, 새벽에 기온이 뚝 떨어져요. 따뜻하게 챙겨 입으세요 🧣`,
+          `${pName}님, 틈틈이 수분 보충하시고 무리 없이 안전하게 다녀오세요 💧`,
+          `${pName}님, 피곤한 밤일수록 작은 확인 한 번 더! 무사고 화이팅 👍`,
+          `${pName}님, 오늘 밤도 무사히 마치고 아침에 푹 쉬시길 바랄게요 🌅`,
+          `${pName}님, 야식 든든히 챙기시고 에너지 충전하며 근무하세요 ☕`,
+          `${pName}님, 조용한 밤길도 안전하게! 끝까지 함께 응원할게요 🌙`,
+          `${pName}님, 오늘 야간 근무도 차분하고 안전하게 화이팅입니다 🙌`
         ],
         "휴무": [
           `${pName}님, 오늘은 꿀휴무! 푹 쉬시고 기분 좋게 충전하세요 🌿`,
-          `${pName}님, 고생 많으셨어요! 오늘은 편하고 즐거운 하루 보내세요 ☕`
+          `${pName}님, 고생 많으셨어요! 오늘은 편하고 즐거운 하루 보내세요 ☕`,
+          `${pName}님, 알람 걱정 없는 달콤한 휴일! 맛있는 거 꼭 드세요 😊`,
+          `${pName}님, 그동안 쌓인 피로 오늘 싹 날려 보내세요 ✨`,
+          `${pName}님, 오늘은 나만을 위한 여유로운 하루 보내시길 바랄게요 🛋️`,
+          `${pName}님, 가벼운 산책이나 좋아하는 음악과 함께 힐링하세요 🎵`,
+          `${pName}님, 다음 근무를 위한 최고의 에너지는 오늘의 푹 쉼! 🌙`,
+          `${pName}님, 소중한 휴무 날! 웃음 가득하고 편안하게 보내세요 👍`,
+          `${pName}님, 오늘만큼은 일 생각 잠시 내려놓고 마음껏 쉬세요 🌿`,
+          `${pName}님, 기분 좋은 휴일 보내시고 재충전 100% 하세요 🔋`
         ],
         "연차": [
-          `${pName}님, 기분 좋은 연차 날! 푹 쉬시고 행복한 시간 보내세요 ✨`
+          `${pName}님, 기분 좋은 연차 날! 푹 쉬시고 행복한 시간 보내세요 ✨`,
+          `${pName}님, 오늘 하루 온전히 자유시간! 원하는 일 마음껏 하세요 🌿`,
+          `${pName}님, 맛있는 거 드시고 여유롭게 재충전하는 하루 되세요 ☕`,
+          `${pName}님, 연차의 여유 만끽하시면서 소중한 추억 만드세요 😊`,
+          `${pName}님, 알람 끄고 늦잠까지! 꿀 같은 하루 보내세요 🛋️`,
+          `${pName}님, 그동안 수고 많으셨어요. 오늘은 마음껏 쉬어 가세요 🎵`,
+          `${pName}님, 오늘 하루 좋은 일만 가득하길 응원할게요 ✨`,
+          `${pName}님, 몸도 마음도 가볍게 충전하는 최고의 연차 되세요 🔋`
         ]
       };
-      const todayStrTmp = isoDate(now);
-      const tCodeForCheer = (typeof selectedIso !== "undefined" && selectedIso) ? (MY_SCHEDULE[selectedIso] || "휴무") : (MY_SCHEDULE[todayStrTmp] || "휴무");
       const pool = shiftCheers[tCodeForCheer] || shiftCheers["주간"];
-      const nextMsg = pool[daySeed % pool.length];
+      window.__cheerPicked = window.__cheerPicked || {};
+      const pickKey = `${pName}|${tCodeForCheer}`;
+      if (typeof window.__cheerPicked[pickKey] !== "number") {
+        const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+        const nowMs = Date.now();
+        let recent = [];
+        try {
+          recent = JSON.parse(localStorage.getItem("cm_cheer_recent_v1") || "[]");
+          if (!Array.isArray(recent)) recent = [];
+        } catch (e) { recent = []; }
+        recent = recent.filter((x) => x && typeof x.ts === "number" && (nowMs - x.ts) < WEEK_MS);
+        const usedSet = new Set(recent.filter((x) => x.code === tCodeForCheer).map((x) => x.idx));
+        let candidates = [];
+        for (let i = 0; i < pool.length; i++) if (!usedSet.has(i)) candidates.push(i);
+        if (!candidates.length) {
+          recent = recent.filter((x) => x.code !== tCodeForCheer);
+          for (let i = 0; i < pool.length; i++) candidates.push(i);
+        }
+        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+        window.__cheerPicked[pickKey] = chosen;
+        recent.push({ code: tCodeForCheer, idx: chosen, ts: nowMs });
+        try { localStorage.setItem("cm_cheer_recent_v1", JSON.stringify(recent)); } catch (e) {}
+      }
+      const nextMsg = pool[window.__cheerPicked[pickKey]] || pool[0];
       if (cheerEl.textContent !== nextMsg) cheerEl.textContent = nextMsg;
     }
 
