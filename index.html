@@ -382,6 +382,14 @@
     0%   { transform: translateX(0); }
     100% { transform: translateX(-100%); }
   }
+  .sms-share-btn {
+    width: 100%; margin-top: 10px; padding: 10px 14px;
+    border-radius: 12px; border: 1px solid rgba(148,163,184,0.28);
+    background: var(--surface-2); color: var(--ink);
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .sms-share-btn:active { opacity: 0.78; }
 </style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="출.퇴근 · 평택 P5 셔틀버스">
@@ -426,6 +434,7 @@
       <div class="s" id="sumLeaveSub">1캠프 → 아이파크</div>
     </div>
   </div>
+  <button type="button" class="sms-share-btn" id="btnSmsShare">문자 공유</button>
 
   <div class="week-strip" id="weekStrip"></div>
 </section>
@@ -510,6 +519,7 @@
   function getHomeStopId() {
     return getActivePerson().home || "ipark";
   }
+  window.getHomeShortName = getHomeShortName;
   function getHomeShortName() {
     const id = getHomeStopId();
     const st = STOPS.find(s => s.id === id);
@@ -1021,6 +1031,9 @@
     badge.classList.toggle("off", tInfo.start === null);
     const subEl = document.getElementById("targetShiftSub");
     subEl.textContent = `오늘(${now.getMonth()+1}/${now.getDate()}·${dayKor(now)}) ${todayInfo.label}`;
+    window.__smsTargetHeader = `${getActivePerson().name} · ${targetLabelPrefix}(${targetDate.getMonth()+1}/${targetDate.getDate()}·${dayKor(targetDate)}) ${tInfo.label}`;
+    window.__smsLeadMin = lead;
+    window.__smsIsWorkday = (tInfo.start !== null);
     subEl.classList.toggle("is-off", todayInfo.start === null);
 
     if (tInfo.start !== null) {
@@ -1369,6 +1382,31 @@
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js").catch(function () {});
+    });
+  }
+
+  var smsBtn = document.getElementById("btnSmsShare");
+  if (smsBtn) {
+    smsBtn.addEventListener("click", function () {
+      var header = window.__smsTargetHeader || "";
+      var wake = (document.getElementById("alarmTime").textContent || "").trim();
+      var lead = window.__smsLeadMin ? (" (출발 " + window.__smsLeadMin + "분 전)") : "";
+      var goDep = (document.getElementById("sumGoDep").textContent || "").trim();
+      var goSub = (document.getElementById("sumGoSub").textContent || "").replace(/\u00a0/g, " ").trim();
+      var lvDep = (document.getElementById("sumLeaveDep").textContent || "").trim();
+      var lvSub = (document.getElementById("sumLeaveSub").textContent || "").replace(/\u00a0/g, " ").trim();
+      var msg;
+      if (window.__smsIsWorkday) {
+        var homeNm = (typeof getHomeShortName === "function") ? getHomeShortName() : "아이파크";
+        msg = "[출.퇴근] " + header + "\n"
+            + "기상: " + wake + lead + "\n"
+            + "출발: " + homeNm + " " + goDep + " (" + goSub + ")\n"
+            + "퇴근: 1캠프 " + lvDep + " (" + lvSub + ")";
+      } else {
+        msg = "[출.퇴근] " + header;
+      }
+      var sep = /iphone|ipad|ipod/i.test(navigator.userAgent || "") ? "&body=" : "?body=";
+      window.location.href = "sms:" + sep + encodeURIComponent(msg);
     });
   }
 })();
