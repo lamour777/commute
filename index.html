@@ -854,65 +854,6 @@
   }
 
 
-  // ── 응원 문구 ↔ 평택 날씨 순환 마퀴 ──
-  const WEATHER_STATE = {"now": {"temp": -5, "feels": -7, "cond": "구름 많음", "pop": 21, "pm": "좋음"}, "days": {"2027-01-01": {"cond": "밤 눈", "lo": -11, "hi": -5, "pop": 37}, "2027-01-02": {"cond": "눈·구름많음", "lo": -9, "hi": -3, "pop": 70}, "2027-01-03": {"cond": "눈발", "lo": -12, "hi": 0, "pop": 38}, "2027-01-04": {"cond": "눈발", "lo": -7, "hi": 1, "pop": 57}, "2027-01-05": {"cond": "대체로 맑음", "lo": -6, "hi": -1, "pop": 0}, "2027-01-06": {"cond": "눈", "lo": -6, "hi": 1, "pop": 48}, "2027-01-07": {"cond": "맑음", "lo": -10, "hi": -3, "pop": 25}, "2027-01-08": {"cond": "눈발", "lo": -7, "hi": 2, "pop": 31}, "2027-01-09": {"cond": "대체로 맑음", "lo": -5, "hi": 3, "pop": 0}, "2027-01-10": {"cond": "이슬비", "lo": -3, "hi": 5, "pop": 34}}};
-  window.__tickerItems = [];
-  window.__tickerIdx = 0;
-  function buildWeatherTickerText(targetIsoStr) {
-    const day = WEATHER_STATE.days[targetIsoStr];
-    const nw = WEATHER_STATE.now;
-    const pmTxt = nw.pm ? ` · 미세먼지 ${nw.pm}` : "";
-    if (day) {
-      const popTxt = day.pop >= 20 ? ` · 강수 ${day.pop}%` : "";
-      return `🌤️ 평택 지금 ${nw.temp}°C(체감 ${nw.feels}°C) · ${day.cond} ${day.lo}~${day.hi}°C${popTxt}${pmTxt}`;
-    }
-    return `🌤️ 평택 지금 ${nw.temp}°C(체감 ${nw.feels}°C) · ${nw.cond}${pmTxt}`;
-  }
-  (function bindTickerLoop() {
-    const el = document.getElementById("alarmCheer");
-    if (!el || el.dataset.loopBound) return;
-    el.dataset.loopBound = "1";
-    el.addEventListener("animationiteration", () => {
-      const items = window.__tickerItems || [];
-      if (!items.length) return;
-      window.__tickerIdx = (window.__tickerIdx + 1) % items.length;
-      el.textContent = items[window.__tickerIdx];
-    });
-  })();
-
-  (function fetchLiveWeather() {
-    const url = "https://api.open-meteo.com/v1/forecast?latitude=37.0364&longitude=127.0691&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7";
-    fetch(url).then((r) => r.ok ? r.json() : null).then((d) => {
-      if (!d || !d.current) return;
-      const wmo = (c) => {
-        if (c === 0) return "맑음";
-        if (c <= 2) return "구름 조금";
-        if (c === 3) return "흐림";
-        if (c >= 45 && c <= 48) return "안개";
-        if (c >= 51 && c <= 67) return "비";
-        if (c >= 71 && c <= 77) return "눈";
-        if (c >= 80 && c <= 82) return "소나기";
-        if (c >= 85 && c <= 86) return "눈";
-        if (c >= 95) return "뇌우";
-        return "구름 많음";
-      };
-      WEATHER_STATE.now.temp = Math.round(d.current.temperature_2m);
-      WEATHER_STATE.now.feels = Math.round(d.current.apparent_temperature);
-      WEATHER_STATE.now.cond = wmo(d.current.weather_code);
-      if (d.daily && Array.isArray(d.daily.time)) {
-        d.daily.time.forEach((iso, i) => {
-          WEATHER_STATE.days[iso] = {
-            cond: wmo(d.daily.weather_code[i]),
-            lo: Math.round(d.daily.temperature_2m_min[i]),
-            hi: Math.round(d.daily.temperature_2m_max[i]),
-            pop: d.daily.precipitation_probability_max ? (d.daily.precipitation_probability_max[i] || 0) : 0
-          };
-        });
-      }
-      if (typeof window.__updateTickerMessages === "function") window.__updateTickerMessages();
-    }).catch(() => {});
-  })();
-
   function renderHero(now) {
     const prep = getPrep(), walk = getWalk();
     const savedLead = Number(localStorage.getItem("cm_lead_min"));
@@ -1032,20 +973,7 @@
         try { localStorage.setItem("cm_cheer_recent_v1", JSON.stringify(recent)); } catch (e) {}
       }
       const nextMsg = pool[window.__cheerPicked[pickKey]] || pool[0];
-      const wxIso = (typeof selectedIso !== "undefined" && selectedIso) ? selectedIso : todayStrTmp;
-      window.__lastCheerMsg = nextMsg;
-      window.__lastWxIso = wxIso;
-      const wxLine = buildWeatherTickerText(wxIso);
-      window.__tickerItems = [nextMsg, wxLine];
-      if (window.__tickerIdx >= window.__tickerItems.length) window.__tickerIdx = 0;
-      const wantTxt = window.__tickerItems[window.__tickerIdx] || nextMsg;
-      if (cheerEl.textContent !== wantTxt) cheerEl.textContent = wantTxt;
-      window.__updateTickerMessages = () => {
-        const freshWx = buildWeatherTickerText(window.__lastWxIso || todayStrTmp);
-        window.__tickerItems = [window.__lastCheerMsg || nextMsg, freshWx];
-        const tt = document.getElementById("alarmCheer");
-        if (tt && window.__tickerIdx === 1) tt.textContent = freshWx;
-      };
+      if (cheerEl.textContent !== nextMsg) cheerEl.textContent = nextMsg;
     }
 
     const todayStr = isoDate(now);
