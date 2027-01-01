@@ -427,7 +427,6 @@
       <div class="picker-title">직원 선택</div>
       <button type="button" class="picker-close" id="pickerClose">닫기</button>
     </div>
-    <input type="search" class="picker-search" id="pickerSearch" placeholder="이름 또는 팀 검색 (예: 이창용, ST1)">
     <div class="picker-list" id="pickerList"></div>
   </div>
 </div>
@@ -1006,15 +1005,10 @@
   // ── 직원 선택 모달 ──
   const pickerBg = document.getElementById("pickerBg");
   const pickerList = document.getElementById("pickerList");
-  const pickerSearch = document.getElementById("pickerSearch");
 
-  function renderPicker(q) {
-    const kw = (q || "").trim().toLowerCase();
+  function renderPicker() {
     pickerList.innerHTML = "";
-    const filtered = TEAM_ROSTER.filter(m =>
-      !kw || m.name.toLowerCase().includes(kw) || (m.part || "").toLowerCase().includes(kw) || ((STOPS.find(s => s.id === (m.home || "ipark")) || {}).name || "").toLowerCase().includes(kw)
-    );
-    filtered.forEach(m => {
+    TEAM_ROSTER.forEach(m => {
       const btn = document.createElement("button");
       btn.type = "button";
       const isAct = m.id === activePersonId;
@@ -1035,8 +1029,7 @@
     });
   }
   function openPicker() {
-    pickerSearch.value = "";
-    renderPicker("");
+    renderPicker();
     pickerBg.classList.add("open");
   }
   function closePicker() {
@@ -1045,7 +1038,6 @@
   document.getElementById("targetShiftBadge").addEventListener("click", openPicker);
   document.getElementById("pickerClose").addEventListener("click", closePicker);
   pickerBg.addEventListener("click", (e) => { if (e.target === pickerBg) closePicker(); });
-  pickerSearch.addEventListener("input", () => renderPicker(pickerSearch.value));
 
   // ── 기상 시간(출발 전 30분 / 1시간) 선택 모달 ──
   const leadBg = document.getElementById("leadBg");
