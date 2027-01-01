@@ -788,8 +788,8 @@
 
   function queryBuses(fromId, toId, dayKeyFilter, includeAltCamp) {
     const out = [];
-    const fromSet = (includeAltCamp && fromId === "camp1") ? ["camp1","campopp"] : [fromId];
-    const toSet   = (includeAltCamp && toId === "camp1")   ? ["camp1","campopp"] : [toId];
+    const fromSet = [fromId];
+    const toSet   = [toId];
     ROUTES.forEach(r => {
       if (dayKeyFilter && !r.days.includes(dayKeyFilter)) return;
       let fi = -1, ti = -1;
