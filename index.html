@@ -13,6 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap">
 <style>
   :root {
     --bg: #f4f6f9;
@@ -365,8 +366,10 @@
   }
   .alarm-ticker-track {
     display: inline-block; padding-left: 100%;
-    font-size: 12.5px; font-weight: 600; color: var(--muted);
-    animation: alarmMarquee 16s linear infinite;
+    font-family: "Nanum Pen Script", "Nanum Pen", "Gaegu", cursive;
+    font-size: 17px; font-weight: 400; color: var(--muted);
+    letter-spacing: 0.01em; line-height: 1.15;
+    animation: alarmMarquee 17s linear infinite;
   }
   @keyframes alarmMarquee {
     0%   { transform: translateX(0); }
