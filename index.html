@@ -1001,17 +1001,24 @@
     renderList(now);
   }
 
-  function setMode(m) {
+  function setMode(m, scrollToNext) {
     mode = m;
     document.getElementById("btnNowGo").classList.toggle("active", m === "go");
     document.getElementById("btnNowLeave").classList.toggle("active", m === "leave");
     if (m === "go") { selFrom.value = getHomeStopId(); selTo.value = "camp1"; }
     else if (m === "leave") { selFrom.value = "camp1"; selTo.value = getHomeStopId(); }
+    if (scrollToNext) selectedIso = null;
     refresh();
+    if (scrollToNext) {
+      requestAnimationFrame(() => {
+        const target = document.querySelector("#busList .bus-item.next") || document.getElementById("busList");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    }
   }
 
-  document.getElementById("btnNowGo").addEventListener("click", () => setMode("go"));
-  document.getElementById("btnNowLeave").addEventListener("click", () => setMode("leave"));
+  document.getElementById("btnNowGo").addEventListener("click", () => setMode("go", true));
+  document.getElementById("btnNowLeave").addEventListener("click", () => setMode("leave", true));
   document.getElementById("btnSwap").addEventListener("click", () => {
     const tmp = selFrom.value; selFrom.value = selTo.value; selTo.value = tmp;
     refresh();
