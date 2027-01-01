@@ -382,6 +382,33 @@
     0%   { transform: translateX(0); }
     100% { transform: translateX(-100%); }
   }
+
+  /* ── 여백·가독성 강화 (v38) ── */
+  .card { margin-bottom: 14px; }
+  .shift-banner { margin-bottom: 16px; }
+  .week-strip {
+    margin: 0 0 16px !important;
+    padding-bottom: 10px;
+    gap: 8px;
+    scrollbar-width: thin;
+  }
+  .week-strip::-webkit-scrollbar { height: 4px; }
+  .week-strip::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.35);
+    border-radius: 999px;
+  }
+  .alarm-box {
+    padding: 20px 18px;
+    margin-bottom: 16px;
+  }
+  .alarm-label { font-size: 13.5px; }
+  .alarm-time { font-size: 46px; letter-spacing: -0.03em; }
+  .alarm-meta { font-size: 14px; }
+  .summary-grid { gap: 12px; }
+  .sum-tile { padding: 17px 14px; }
+  .sum-tile .k { font-size: 13.5px; }
+  .sum-tile .v { font-size: 31px; margin: 10px 0 8px; }
+  .sum-tile .s { font-size: 13.5px; }
 </style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="출.퇴근 · 평택 P5 셔틀버스">
