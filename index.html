@@ -1422,13 +1422,13 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      toast.textContent = "시계 앱 열기를 시도했어요 · 기상 " + timeTxt + " (안 열리면 브라우저 제한이에요)";
+      toast.textContent = "설정된시간에 모닝콜이 울립니다. 무음.진동 모드를 해제해주세요";
     } else {
-      toast.textContent = "안드로이드 휴대폰에서 시계 앱 열기를 시도해요 (" + timeTxt + ")";
+      toast.textContent = "설정된시간에 모닝콜이 울립니다. 무음.진동 모드를 해제해주세요";
     }
     toast.classList.add("show");
     if (timer) clearTimeout(timer);
-    timer = setTimeout(function () { toast.classList.remove("show"); }, 3500);
+    timer = setTimeout(function () { toast.classList.remove("show"); }, 4500);
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
