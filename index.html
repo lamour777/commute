@@ -975,7 +975,12 @@
 
       const item = document.createElement("div");
       item.className = "bus-item" + (isNext ? " next" : "");
-      const subNote = (b.note || "").trim();
+      const remTxt = diff === 0
+        ? "곧 출발"
+        : diff < 60
+          ? `${diff}분 후 출발`
+          : (diff % 60 === 0 ? `${Math.floor(diff/60)}시간 후 출발` : `${Math.floor(diff/60)}시간 ${diff%60}분 후 출발`);
+      const subNote = isOtherDay ? (b.note || "").trim() : remTxt;
       item.innerHTML = `
         <div class="bus-dep">${b.dep}</div>
         <div class="bus-info">
@@ -983,7 +988,7 @@
           ${subNote ? `<div class="route-sub">${subNote}</div>` : ""}
         </div>
         <div class="bus-right">
-          <span class="bus-left">${diffTxt}</span>
+          <span class="bus-left">${b.arr} 도착</span>
         </div>
       `;
       listEl.appendChild(item);
