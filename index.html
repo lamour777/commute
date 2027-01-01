@@ -1036,11 +1036,30 @@
 
     const tInfo = SHIFT_INFO[targetCode] || SHIFT_INFO["휴무"];
     const badge = document.getElementById("targetShiftBadge");
-    badge.textContent = `${targetLabelPrefix} · ${tInfo.label} (${tInfo.text})`;
-    badge.classList.toggle("off", tInfo.start === null);
+    badge.textContent = todayInfo.start !== null
+      ? `오늘 · ${todayInfo.label} (${todayInfo.text})`
+      : `오늘 · ${todayInfo.label}`;
+    badge.classList.toggle("off", todayInfo.start === null);
+
+    let nextWorkDate = null;
+    let nextWorkInfo = null;
+    for (let i = 1; i <= 14; i++) {
+      const nd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      const nc = MY_SCHEDULE[isoDate(nd)] || "휴무";
+      if (SHIFT_INFO[nc] && SHIFT_INFO[nc].start !== null) {
+        nextWorkDate = nd;
+        nextWorkInfo = SHIFT_INFO[nc];
+        break;
+      }
+    }
     const subEl = document.getElementById("targetShiftSub");
-    subEl.textContent = `오늘(${now.getMonth()+1}/${now.getDate()}·${dayKor(now)}) ${todayInfo.label}`;
-    subEl.classList.toggle("is-off", todayInfo.start === null);
+    if (nextWorkDate && nextWorkInfo) {
+      subEl.textContent = `다음(${nextWorkDate.getMonth()+1}/${nextWorkDate.getDate()}·${dayKor(nextWorkDate)}) ${nextWorkInfo.label}`;
+      subEl.classList.remove("is-off");
+    } else {
+      subEl.textContent = `다음 일정 없음`;
+      subEl.classList.add("is-off");
+    }
 
     if (tInfo.start !== null) {
       const dk = dayKeyOf(targetDate);
