@@ -1144,6 +1144,7 @@
       const rawNote = (b.note || "").replace(/평택캠프\s*맞은편/g, "").replace(/[·\s]+$/g, "").replace(/^[·\s]+/g, "").trim();
       if (isOtherDay && rawNote) cap = cap ? `${cap} · ${rawNote}` : rawNote;
       else if (rawNote && rawNote.includes("택시정류장")) cap = cap ? `${cap} · 택시정류장 경유` : "택시정류장 경유";
+      if (!cap || !cap.includes("경유")) cap = "경유지 없음";
       item.innerHTML = `
         <div class="bus-top">
           <div class="bus-left-col">
@@ -1154,7 +1155,7 @@
             <span class="bus-left">${b.arr} 도착</span>
           </div>
         </div>
-        ${cap ? `<div class="bus-cap">${cap}</div>` : ""}
+        <div class="bus-cap">${cap}</div>
       `;
       listEl.appendChild(item);
       rendered++;
