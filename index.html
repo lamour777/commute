@@ -236,8 +236,8 @@
   .bus-info .route-sub { font-size: 12px; color: var(--muted); }
   .bus-right { text-align: right; }
   .bus-left {
-    display: inline-block; padding: 3px 8px; border-radius: 999px;
-    font-size: 12px; font-weight: 800;
+    display: inline-block; padding: 6px 12px; border-radius: 999px;
+    font-size: 14px; font-weight: 800; white-space: nowrap;
     background: var(--surface); color: var(--ink);
     font-variant-numeric: tabular-nums;
   }
@@ -976,7 +976,6 @@
 
       const item = document.createElement("div");
       item.className = "bus-item" + (isNext ? " next" : "");
-      const wakeHtml = (fromId === getHomeStopId()) ? `<div class="bus-wake">기상 ${fromMin(b.depMin - lead)}</div>` : `<div class="bus-wake">${b.arr} 도착</div>`;
       const subNote = (b.note || "").trim();
       item.innerHTML = `
         <div class="bus-dep">${b.dep}</div>
@@ -986,7 +985,6 @@
         </div>
         <div class="bus-right">
           <span class="bus-left">${diffTxt}</span>
-          ${wakeHtml}
         </div>
       `;
       listEl.appendChild(item);
