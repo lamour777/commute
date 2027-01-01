@@ -107,6 +107,8 @@
     font-size: 32px; font-weight: 900; letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums; line-height: 1.1; margin: 2px 0;
   }
+  .alarm-time { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: opacity .15s, transform .1s; }
+  .alarm-time:active { opacity: .78; transform: scale(.98); }
   .alarm-meta { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
   .alarm-radio {
     display: inline-flex; align-items: center; gap: 4px;
@@ -427,6 +429,17 @@
     </div>
     <input type="search" class="picker-search" id="pickerSearch" placeholder="이름 또는 팀 검색 (예: 이창용, ST1)">
     <div class="picker-list" id="pickerList"></div>
+  </div>
+</div>
+
+
+<div class="picker-bg" id="leadBg" role="dialog" aria-modal="true" aria-label="기상 시간 선택">
+  <div class="picker-sheet">
+    <div class="picker-head">
+      <div class="picker-title">기상 시간 선택</div>
+      <button type="button" class="picker-close" id="leadClose">닫기</button>
+    </div>
+    <div class="picker-list" id="leadList"></div>
   </div>
 </div>
 
@@ -803,7 +816,9 @@
   }
 
   function renderHero(now) {
-    const prep = getPrep(), walk = getWalk(), lead = prep + walk;
+    const prep = getPrep(), walk = getWalk();
+    const savedLead = Number(localStorage.getItem("cm_lead_min"));
+    const lead = (savedLead === 30 || savedLead === 60) ? savedLead : (prep + walk);
     document.getElementById("alarmLabel").textContent = "기상 알람";
 
     const todayStr = isoDate(now);
@@ -894,7 +909,7 @@
     const dk = activeDayKey(now);
     const fromId = selFrom.value;
     const toId = selTo.value;
-    const lead = getPrep() + getWalk();
+    const lead = (() => { const s = Number(localStorage.getItem("cm_lead_min")); return (s === 30 || s === 60) ? s : (getPrep() + getWalk()); })();
     const nowMin = now.getHours() * 60 + now.getMinutes();
 
     const fromName = (STOPS.find(s => s.id === fromId) || {}).name || fromId;
@@ -1023,6 +1038,45 @@
   document.getElementById("pickerClose").addEventListener("click", closePicker);
   pickerBg.addEventListener("click", (e) => { if (e.target === pickerBg) closePicker(); });
   pickerSearch.addEventListener("input", () => renderPicker(pickerSearch.value));
+
+  // ── 기상 시간(출발 전 30분 / 1시간) 선택 모달 ──
+  const leadBg = document.getElementById("leadBg");
+  const leadList = document.getElementById("leadList");
+  const LEAD_OPTIONS = [
+    { min: 30, label: "출발 전 30분" },
+    { min: 60, label: "출발 전 1시간" }
+  ];
+  function getLeadMin() {
+    const s = Number(localStorage.getItem("cm_lead_min"));
+    return (s === 30 || s === 60) ? s : (getPrep() + getWalk());
+  }
+  function renderLeadPicker() {
+    const cur = getLeadMin();
+    leadList.innerHTML = "";
+    LEAD_OPTIONS.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isAct = cur === opt.min;
+      btn.className = "picker-item" + (isAct ? " active" : "");
+      btn.innerHTML = `<span class="picker-name">${opt.label}</span>${isAct ? '<span class="picker-check">✓</span>' : ''}`;
+      btn.addEventListener("click", () => {
+        try { localStorage.setItem("cm_lead_min", String(opt.min)); } catch (e) {}
+        closeLeadPicker();
+        refresh();
+      });
+      leadList.appendChild(btn);
+    });
+  }
+  function openLeadPicker() {
+    renderLeadPicker();
+    leadBg.classList.add("open");
+  }
+  function closeLeadPicker() {
+    leadBg.classList.remove("open");
+  }
+  document.getElementById("alarmTime").addEventListener("click", openLeadPicker);
+  document.getElementById("leadClose").addEventListener("click", closeLeadPicker);
+  leadBg.addEventListener("click", (e) => { if (e.target === leadBg) closeLeadPicker(); });
 
   setInterval(refresh, 30000);
 })();
