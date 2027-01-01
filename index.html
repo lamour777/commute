@@ -1123,7 +1123,7 @@
         : (diff === 0 ? "곧 출발" : diff < 60 ? `${diff}분 후` : `${Math.floor(diff/60)}시간 ${diff%60}분 후`);
 
       const item = document.createElement("div");
-      item.className = "bus-item" + (isNext ? " next" : "");
+      item.className = "bus-item" + ((!isOtherDay && isNext) ? " next" : "");
       const remTxt = diff === 0
         ? "곧 도착"
         : diff < 60
