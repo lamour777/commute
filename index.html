@@ -877,7 +877,7 @@
         document.getElementById("alarmTime").textContent = wake;
         document.getElementById("alarmMeta").textContent = `${getHomeShortName()} 출발 ${depLabel}`;
         document.getElementById("sumGoDep").textContent = goBus.dep;
-        document.getElementById("sumGoSub").textContent = `${goBus.arr} 1캠프 도착`;
+        document.getElementById("sumGoSub").textContent = `${goBus.arr}\u00A0 1캠프 도착`;
       } else {
         document.getElementById("alarmTime").textContent = fromMin(tInfo.start - lead - 20);
         document.getElementById("alarmMeta").textContent = `${targetLabelPrefix} 운행 셔틀 없음 (${tInfo.label})`;
@@ -887,7 +887,7 @@
 
       if (lvBus) {
         document.getElementById("sumLeaveDep").textContent = lvBus.dep;
-        document.getElementById("sumLeaveSub").textContent = `${lvBus.arr} ${getHomeShortName()} 도착`;
+        document.getElementById("sumLeaveSub").textContent = `${lvBus.arr}\u00A0 ${getHomeShortName()} 도착`;
       } else {
         document.getElementById("sumLeaveDep").textContent = "-";
         document.getElementById("sumLeaveSub").textContent = "시간표 확인 필요";
