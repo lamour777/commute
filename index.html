@@ -310,6 +310,21 @@
     padding: 0;
   }
   .picker-bg.open { display: flex; }
+  .picker-form { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 20px; }
+  .picker-field label { display: block; font-size: 12.5px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+  .picker-field select {
+    width: 100%; min-height: 46px; border-radius: 12px;
+    border: 1.5px solid var(--line); background: var(--surface-2);
+    color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700;
+    padding: 0 12px;
+  }
+  .picker-apply {
+    width: 100%; min-height: 46px; border-radius: 12px; border: 0;
+    background: var(--primary); color: #fff; font-family: inherit;
+    font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 4px;
+  }
+  .picker-apply:active { opacity: 0.9; }
+  @media (prefers-color-scheme: dark) { .picker-apply { color: #0b1120; } }
   .picker-sheet {
     width: 100%; max-width: 520px; max-height: 78vh;
     background: var(--surface); color: var(--ink);
@@ -477,13 +492,23 @@
 </section>
 
 
-<div class="picker-bg" id="pickerBg" role="dialog" aria-modal="true" aria-label="직원 선택">
+<div class="picker-bg" id="pickerBg" role="dialog" aria-modal="true" aria-label="직원 및 탑승지 선택">
   <div class="picker-sheet">
     <div class="picker-head">
-      <div class="picker-title">직원 선택</div>
+      <div class="picker-title">직원 · 탑승지 선택</div>
       <button type="button" class="picker-close" id="pickerClose">닫기</button>
     </div>
-    <div class="picker-list" id="pickerList"></div>
+    <div class="picker-form">
+      <div class="picker-field">
+        <label for="pickerPersonSel">이름 선택</label>
+        <select id="pickerPersonSel" aria-label="이름 선택"></select>
+      </div>
+      <div class="picker-field">
+        <label for="pickerStopSel">탑승지 선택</label>
+        <select id="pickerStopSel" aria-label="탑승지 선택"></select>
+      </div>
+      <button type="button" class="picker-apply" id="pickerApply">적용</button>
+    </div>
   </div>
 </div>
 
@@ -526,7 +551,15 @@
     return TEAM_ROSTER.find(x => x.id === activePersonId) || TEAM_ROSTER[0];
   }
   let MY_SCHEDULE = getActivePerson().s;
+  let activeHomeStop = (() => {
+    try {
+      const saved = localStorage.getItem("cm_home_stop");
+      if (saved && saved !== "camp1") return saved;
+    } catch (e) {}
+    return "";
+  })();
   function getHomeStopId() {
+    if (activeHomeStop && STOPS.some(s => s.id === activeHomeStop)) return activeHomeStop;
     return getActivePerson().home || "ipark";
   }
   function getHomeShortName() {
@@ -1251,32 +1284,55 @@
     }
   })();
 
-  // ── 직원 선택 모달 ──
+  // ── 직원 · 탑승지 선택 모달 (이름 + 탑승지 2개 드롭다운) ──
   const pickerBg = document.getElementById("pickerBg");
-  const pickerList = document.getElementById("pickerList");
+  const pickerPersonSel = document.getElementById("pickerPersonSel");
+  const pickerStopSel = document.getElementById("pickerStopSel");
+  const pickerApply = document.getElementById("pickerApply");
 
   function renderPicker() {
-    pickerList.innerHTML = "";
+    pickerPersonSel.innerHTML = "";
     TEAM_ROSTER.forEach(m => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      const isAct = m.id === activePersonId;
-      btn.className = "picker-item" + (isAct ? " active" : "");
-      btn.innerHTML = `<span><span class="picker-name">${m.name}</span><span class="picker-role">${m.part || ""}_${((STOPS.find(s => s.id === (m.home || "ipark")) || {}).name || "아이파크").split(" ")[0]}</span></span>${isAct ? '<span class="picker-check">✓</span>' : ''}`;
-      btn.addEventListener("click", () => {
-        activePersonId = m.id;
-        MY_SCHEDULE = m.s;
-        try { localStorage.setItem("cm_person_id", m.id); } catch (e) {}
-        closePicker();
-        // 선택 직원의 오늘 근무 + 출근 3시간 규칙으로 출발/도착도 자동 재조정
-        const now = new Date();
-        const tInfo = SHIFT_INFO[MY_SCHEDULE[isoDate(now)] || "휴무"] || SHIFT_INFO["휴무"];
-        const nowMin = now.getHours() * 60 + now.getMinutes();
-        setMode(tInfo.start !== null && nowMin >= tInfo.start + 180 ? "leave" : "go");
-      });
-      pickerList.appendChild(btn);
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      const defStop = ((STOPS.find(s => s.id === (m.home || "ipark")) || {}).name || "아이파크").split(" ")[0];
+      opt.textContent = `${m.name} (${m.part || ""}_${defStop})`;
+      if (m.id === activePersonId) opt.selected = true;
+      pickerPersonSel.appendChild(opt);
+    });
+    pickerStopSel.innerHTML = "";
+    const curStop = getHomeStopId();
+    STOPS.filter(s => s.id !== "camp1").forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = s.name;
+      if (s.id === curStop) opt.selected = true;
+      pickerStopSel.appendChild(opt);
     });
   }
+  pickerPersonSel.addEventListener("change", () => {
+    const p = TEAM_ROSTER.find(x => x.id === pickerPersonSel.value);
+    if (p && p.home && p.home !== "camp1") {
+      pickerStopSel.value = p.home;
+    }
+  });
+  pickerApply.addEventListener("click", () => {
+    const chosenId = pickerPersonSel.value;
+    const chosenStop = pickerStopSel.value;
+    const m = TEAM_ROSTER.find(x => x.id === chosenId) || TEAM_ROSTER[0];
+    activePersonId = m.id;
+    activeHomeStop = (chosenStop && chosenStop !== "camp1") ? chosenStop : (m.home || "ipark");
+    MY_SCHEDULE = m.s;
+    try {
+      localStorage.setItem("cm_person_id", m.id);
+      localStorage.setItem("cm_home_stop", activeHomeStop);
+    } catch (e) {}
+    closePicker();
+    const now = new Date();
+    const tInfo = SHIFT_INFO[MY_SCHEDULE[isoDate(now)] || "휴무"] || SHIFT_INFO["휴무"];
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    setMode(tInfo.start !== null && nowMin >= tInfo.start + 180 ? "leave" : "go");
+  });
   function openPicker() {
     renderPicker();
     pickerBg.classList.add("open");
