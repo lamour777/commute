@@ -352,6 +352,26 @@
   .wday { cursor: pointer; transition: transform .1s, border-color .15s, background .15s; }
   .wday:active { transform: scale(.96); }
   .wday.selected { border-color: var(--primary); background: var(--primary-bg); box-shadow: 0 0 0 1px var(--primary) inset; }
+
+  .alarm-head {
+    display: flex; align-items: center; gap: 10px; min-width: 0;
+  }
+  .alarm-head .alarm-label { flex-shrink: 0; margin: 0; }
+  .alarm-ticker {
+    flex: 1; min-width: 0; overflow: hidden; white-space: nowrap;
+    position: relative;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+  .alarm-ticker-track {
+    display: inline-block; padding-left: 100%;
+    font-size: 12.5px; font-weight: 600; color: var(--muted);
+    animation: alarmMarquee 16s linear infinite;
+  }
+  @keyframes alarmMarquee {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
 </style>
 <meta property="og:type" content="website">
 <meta property="og:title" content="출.퇴근 · 평택 P5 셔틀버스">
@@ -374,7 +394,7 @@
   </div>
 
   <div class="alarm-box">
-    <div class="alarm-label" id="alarmLabel">기상 알람</div>
+    <div class="alarm-head"><div class="alarm-label" id="alarmLabel">기상 알람</div><div class="alarm-ticker"><span class="alarm-ticker-track" id="alarmCheer"></span></div></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;">
       <div class="alarm-time" id="alarmTime">--:--</div>
       <button type="button" class="alarm-cta" id="btnWebAlarm">알람 설정</button>
@@ -835,6 +855,45 @@
     const savedLead = Number(localStorage.getItem("cm_lead_min"));
     const lead = (savedLead === 30 || savedLead === 60) ? savedLead : (prep + walk);
     document.getElementById("alarmLabel").textContent = "기상 알람";
+    const cheerEl = document.getElementById("alarmCheer");
+    if (cheerEl) {
+      const pName = getActivePerson().name;
+      const daySeed = now.getDate() + now.getMonth() * 31;
+      const shiftCheers = {
+        "1Shift": [
+          `${pName}님, 이른 새벽 출근 화이팅! 오늘도 무사고 안전 하루 되세요 💪`,
+          `${pName}님, 상쾌한 아침이에요! 따뜻하게 챙겨 입으시고 안전 출근하세요 ☕`,
+          `${pName}님, 오늘도 멋지게 출발! 셔틀 시간 딱 맞춰 가볍게 가세요 🚌`
+        ],
+        "주간": [
+          `${pName}님, 오늘 주간 근무도 활기차게 화이팅! 무사고 하루 응원해요 😊`,
+          `${pName}님, 좋은 하루예요! 오늘도 건강하고 안전하게 다녀오세요 ✨`
+        ],
+        "주간2": [
+          `${pName}님, 오늘도 든든하게 화이팅! 여유 있게 안전 출근하세요 👍`,
+          `${pName}님, 기분 좋은 하루 보내시고 퇴근까지 안전하게 다녀오세요 😊`
+        ],
+        "2S기본": [
+          `${pName}님, 오후 근무도 힘내세요! 끝까지 안전하게 화이팅 🔥`,
+          `${pName}님, 든든하게 식사 챙기시고 무사고 하루 보내세요 🙌`
+        ],
+        "2S연장": [
+          `${pName}님, 야간 근무 정말 고생 많으세요! 컨디션 챙기며 안전하게 화이팅 🌙`,
+          `${pName}님, 밤길 안전 운전·안전 작업! 오늘도 응원합니다 💪`
+        ],
+        "휴무": [
+          `${pName}님, 오늘은 꿀휴무! 푹 쉬시고 기분 좋게 충전하세요 🌿`,
+          `${pName}님, 고생 많으셨어요! 오늘은 편하고 즐거운 하루 보내세요 ☕`
+        ],
+        "연차": [
+          `${pName}님, 기분 좋은 연차 날! 푹 쉬시고 행복한 시간 보내세요 ✨`
+        ]
+      };
+      const tCodeForCheer = (typeof selectedIso !== "undefined" && selectedIso) ? (MY_SCHEDULE[selectedIso] || "휴무") : todayCode;
+      const pool = shiftCheers[tCodeForCheer] || shiftCheers["주간"];
+      const nextMsg = pool[daySeed % pool.length];
+      if (cheerEl.textContent !== nextMsg) cheerEl.textContent = nextMsg;
+    }
 
     const todayStr = isoDate(now);
     const todayCode = MY_SCHEDULE[todayStr] || "휴무";
