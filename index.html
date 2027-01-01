@@ -220,11 +220,14 @@
 
   .bus-list { display: flex; flex-direction: column; gap: 8px; }
   .bus-item {
-    display: grid; grid-template-columns: 98px 1fr 78px;
-    align-items: center; gap: 10px;
-    padding: 13px 14px; border-radius: 13px;
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 13px 15px; border-radius: 13px;
     background: var(--surface-2); border: 1.5px solid transparent;
   }
+  .bus-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .bus-left-col { display: flex; flex-direction: column; align-items: flex-start; }
   .bus-item.next {
     background: var(--primary-bg); border-color: var(--primary);
   }
@@ -237,9 +240,13 @@
     font-size: 11px; color: var(--muted); font-weight: 600;
     margin-top: 3px; white-space: nowrap; font-variant-numeric: tabular-nums;
   }
-  .bus-info .route-name { font-size: 13.5px; font-weight: 800; }
+  .bus-cap {
+    font-size: 12px; font-weight: 500; color: var(--muted);
+    line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .bus-info .route-name { font-size: 12px; font-weight: 500; color: var(--muted); }
   .bus-info .route-sub { font-size: 12px; color: var(--muted); }
-  .bus-right { text-align: right; }
+  .bus-right { text-align: right; flex-shrink: 0; }
   .bus-left {
     display: inline-block; padding: 0; border-radius: 0;
     font-size: 15.5px; font-weight: 800; white-space: nowrap;
@@ -1124,19 +1131,30 @@
         : diff < 60
           ? `${diff}분 후 도착`
           : (diff % 60 === 0 ? `${Math.floor(diff/60)}시간 후 도착` : `${Math.floor(diff/60)}시간${diff%60}분 후 도착`);
-      const subNote = isOtherDay ? (b.note || "").trim() : "";
+      let cap = (b.name || "")
+        .replace(/^\d+\.\s*/, "")
+        .replace(/아이파크[·•\s]*헤리움[·•\s]*하이브\s*→\s*1캠프\s*승강장/g, "헤리움·하이브 경유")
+        .replace(/아이파크[·•\s]*고덕헤리움\s*→\s*1캠프/g, "헤리움 경유")
+        .replace(/1캠프\s*퇴근\s*\(([^)]+)\)/g, "$1 경유")
+        .replace(/평일\s*출근\s*셔틀\s*\((\d+인승)\)/g, "$1 출근")
+        .replace(/토요일\s*출근\s*셔틀\s*\((\d+인승)\)/g, "$1 출근")
+        .replace(/\s*→\s*1캠프(\s*승강장)?/g, "")
+        .replace(/\s*승강장/g, "")
+        .trim();
+      const rawNote = (b.note || "").replace(/평택캠프\s*맞은편/g, "").replace(/[·\s]+$/g, "").replace(/^[·\s]+/g, "").trim();
+      if (isOtherDay && rawNote) cap = cap ? `${cap} · ${rawNote}` : rawNote;
+      else if (rawNote && rawNote.includes("택시정류장")) cap = cap ? `${cap} · 택시정류장 경유` : "택시정류장 경유";
       item.innerHTML = `
-        <div class="bus-left-col">
-          <div class="bus-dep">${b.dep}</div>
-          ${!isOtherDay ? `<div class="bus-rem">${remTxt}</div>` : ""}
+        <div class="bus-top">
+          <div class="bus-left-col">
+            <div class="bus-dep">${b.dep}</div>
+            ${!isOtherDay ? `<div class="bus-rem">${remTxt}</div>` : ""}
+          </div>
+          <div class="bus-right">
+            <span class="bus-left">${b.arr} 도착</span>
+          </div>
         </div>
-        <div class="bus-info">
-          <div class="route-name">${b.name}</div>
-          ${subNote ? `<div class="route-sub">${subNote}</div>` : ""}
-        </div>
-        <div class="bus-right">
-          <span class="bus-left">${b.arr} 도착</span>
-        </div>
+        ${cap ? `<div class="bus-cap">${cap}</div>` : ""}
       `;
       listEl.appendChild(item);
       rendered++;
