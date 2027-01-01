@@ -1001,19 +1001,68 @@
     renderList(now);
   }
 
+  // ── 정류장 좌표 (GPS 기준 가장 가까운 탑승 정류소 자동 선택) ──
+  const STOP_COORDS = {
+    ipark:    [37.03566, 127.06917],
+    herium:   [37.04109, 127.05112],
+    lh17:     [37.03732, 127.04621],
+    hive:     [37.04569, 127.04426],
+    jije:     [37.01878, 127.06983],
+    seojeong: [37.05704, 127.05293],
+    cu:       [37.03644, 127.04512]
+  };
+  function haversineM(lat1, lon1, lat2, lon2) {
+    const R = 6371000, r = Math.PI / 180;
+    const dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function findNearestBoardingStop(lat, lng) {
+    let bestId = getHomeStopId(), bestD = Infinity;
+    for (const [id, [la, ln]] of Object.entries(STOP_COORDS)) {
+      const d = haversineM(lat, lng, la, ln);
+      if (d < bestD) { bestD = d; bestId = id; }
+    }
+    return bestId;
+  }
+
+  function scrollToNextBus() {
+    requestAnimationFrame(() => {
+      const target = document.querySelector("#busList .bus-item.next") || document.getElementById("busList");
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
   function setMode(m, scrollToNext) {
     mode = m;
     document.getElementById("btnNowGo").classList.toggle("active", m === "go");
     document.getElementById("btnNowLeave").classList.toggle("active", m === "leave");
-    if (m === "go") { selFrom.value = getHomeStopId(); selTo.value = "camp1"; }
-    else if (m === "leave") { selFrom.value = "camp1"; selTo.value = getHomeStopId(); }
+    if (m === "go") {
+      selFrom.value = getHomeStopId();
+      selTo.value = "camp1";
+    } else if (m === "leave") {
+      selFrom.value = "camp1";
+      selTo.value = getHomeStopId();
+    }
     if (scrollToNext) selectedIso = null;
     refresh();
-    if (scrollToNext) {
-      requestAnimationFrame(() => {
-        const target = document.querySelector("#busList .bus-item.next") || document.getElementById("busList");
-        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
-      });
+    if (scrollToNext) scrollToNextBus();
+
+    // 지금 출근 탭 시 휴대폰 현재 위치(GPS) 기준 가장 가까운 정류소를 출발지로 자동 선택
+    if (scrollToNext && m === "go" && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const nearest = findNearestBoardingStop(pos.coords.latitude, pos.coords.longitude);
+          if (nearest && nearest !== selFrom.value) {
+            selFrom.value = nearest;
+            selTo.value = "camp1";
+            refresh();
+            scrollToNextBus();
+          }
+        },
+        () => {},
+        { enableHighAccuracy: false, timeout: 4500, maximumAge: 60000 }
+      );
     }
   }
 
