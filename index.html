@@ -870,7 +870,7 @@
     badge.textContent = `${targetLabelPrefix} · ${tInfo.label} (${tInfo.text}) ▾`;
     badge.classList.toggle("off", tInfo.start === null);
     const subEl = document.getElementById("targetShiftSub");
-    subEl.textContent = `오늘(${now.getMonth()+1}/${now.getDate()} ${dayKor(now)})은 ${todayInfo.label}`;
+    subEl.textContent = `오늘(${now.getMonth()+1}/${now.getDate()}·${dayKor(now)}) ${todayInfo.label}`;
     subEl.classList.toggle("is-off", todayInfo.start === null);
 
     if (tInfo.start !== null) {
