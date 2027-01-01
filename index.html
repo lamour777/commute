@@ -219,7 +219,7 @@
 
   .bus-list { display: flex; flex-direction: column; gap: 8px; }
   .bus-item {
-    display: grid; grid-template-columns: 78px 1fr 78px;
+    display: grid; grid-template-columns: 92px 1fr 78px;
     align-items: center; gap: 10px;
     padding: 13px 14px; border-radius: 13px;
     background: var(--surface-2); border: 1.5px solid transparent;
@@ -230,7 +230,11 @@
   .bus-item.past { opacity: 0.48; }
   .bus-dep {
     font-size: 21px; font-weight: 900; font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em; text-align: left;
+    letter-spacing: -0.02em; text-align: left; line-height: 1.1;
+  }
+  .bus-rem {
+    font-size: 11px; color: var(--muted); font-weight: 600;
+    margin-top: 3px; white-space: nowrap; font-variant-numeric: tabular-nums;
   }
   .bus-info .route-name { font-size: 13.5px; font-weight: 800; }
   .bus-info .route-sub { font-size: 12px; color: var(--muted); }
@@ -978,11 +982,14 @@
       const remTxt = diff === 0
         ? "곧 출발"
         : diff < 60
-          ? `${diff}분 후 출발`
-          : (diff % 60 === 0 ? `${Math.floor(diff/60)}시간 후 출발` : `${Math.floor(diff/60)}시간 ${diff%60}분 후 출발`);
-      const subNote = isOtherDay ? (b.note || "").trim() : remTxt;
+          ? `${diff}분 남음`
+          : (diff % 60 === 0 ? `${Math.floor(diff/60)}시간 남음` : `${Math.floor(diff/60)}시간 ${diff%60}분 남음`);
+      const subNote = isOtherDay ? (b.note || "").trim() : "";
       item.innerHTML = `
-        <div class="bus-dep">${b.dep}</div>
+        <div class="bus-left-col">
+          <div class="bus-dep">${b.dep}</div>
+          ${!isOtherDay ? `<div class="bus-rem">${remTxt}</div>` : ""}
+        </div>
         <div class="bus-info">
           <div class="route-name">${b.name}</div>
           ${subNote ? `<div class="route-sub">${subNote}</div>` : ""}
