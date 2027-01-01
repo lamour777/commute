@@ -1089,10 +1089,36 @@
   var toast = document.getElementById("webToast");
   var timer = null;
   btn.addEventListener("click", function () {
-    toast.textContent = "기상 알람은 피클 앱의 [출.퇴근]에서 설정할 수 있어요";
+    var timeTxt = (document.getElementById("alarmTime").textContent || "").trim();
+    var m = timeTxt.match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) {
+      toast.textContent = "예정된 기상 시간이 없어요";
+      toast.classList.add("show");
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () { toast.classList.remove("show"); }, 2600);
+      return;
+    }
+    var hh = parseInt(m[1], 10);
+    var mm = parseInt(m[2], 10);
+    var meta = (document.getElementById("alarmMeta").textContent || "출근 기상").trim();
+    var msg = encodeURIComponent("출근 기상 (" + meta + ")");
+    var ua = navigator.userAgent || "";
+    if (/android/i.test(ua)) {
+      var intentUrl =
+        "intent:#Intent;action=android.intent.action.SET_ALARM;" +
+        "i.android.intent.extra.alarm.HOUR=" + hh + ";" +
+        "i.android.intent.extra.alarm.MINUTES=" + mm + ";" +
+        "S.android.intent.extra.alarm.MESSAGE=" + msg + ";" +
+        "B.android.intent.extra.alarm.SKIP_UI=false;" +
+        "end";
+      window.location.href = intentUrl;
+      toast.textContent = "시계 앱을 열고 있어요 (" + timeTxt + ")";
+    } else {
+      toast.textContent = "안드로이드 휴대폰에서 시계 앱으로 연결돼요 (" + timeTxt + ")";
+    }
     toast.classList.add("show");
     if (timer) clearTimeout(timer);
-    timer = setTimeout(function () { toast.classList.remove("show"); }, 3200);
+    timer = setTimeout(function () { toast.classList.remove("show"); }, 3000);
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
