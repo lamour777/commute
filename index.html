@@ -219,7 +219,7 @@
 
   .bus-list { display: flex; flex-direction: column; gap: 8px; }
   .bus-item {
-    display: grid; grid-template-columns: 92px 1fr 78px;
+    display: grid; grid-template-columns: 98px 1fr 78px;
     align-items: center; gap: 10px;
     padding: 13px 14px; border-radius: 13px;
     background: var(--surface-2); border: 1.5px solid transparent;
@@ -980,10 +980,10 @@
       const item = document.createElement("div");
       item.className = "bus-item" + (isNext ? " next" : "");
       const remTxt = diff === 0
-        ? "곧 출발"
+        ? "곧 도착"
         : diff < 60
-          ? `${diff}분 남음`
-          : (diff % 60 === 0 ? `${Math.floor(diff/60)}시간 남음` : `${Math.floor(diff/60)}시간 ${diff%60}분 남음`);
+          ? `${diff}분 후 도착`
+          : (diff % 60 === 0 ? `${Math.floor(diff/60)}시간 후 도착` : `${Math.floor(diff/60)}시간${diff%60}분 후 도착`);
       const subNote = isOtherDay ? (b.note || "").trim() : "";
       item.innerHTML = `
         <div class="bus-left-col">
