@@ -1073,6 +1073,9 @@
       el.innerHTML = `<div class="wd-d">${d.getMonth()+1}/${d.getDate()}(${dayKor(d)})</div><div class="wd-s">${c}</div>`;
       el.addEventListener("click", () => {
         selectedIso = (dIso === selectedIso) ? null : dIso;
+        selFrom.value = getHomeStopId();
+        selTo.value = "camp1";
+        mode = "go";
         refresh();
       });
       ws.appendChild(el);
