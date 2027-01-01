@@ -365,7 +365,7 @@
   </div>
 
   <div class="alarm-box">
-    <div class="alarm-label" id="alarmLabel">기상 알람 (준비 25분 + 도보 10분)</div>
+    <div class="alarm-label" id="alarmLabel">기상 알람</div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;">
       <div class="alarm-time" id="alarmTime">--:--</div>
       <button type="button" class="alarm-cta" id="btnWebAlarm">알람 설정</button>
@@ -804,7 +804,7 @@
 
   function renderHero(now) {
     const prep = getPrep(), walk = getWalk(), lead = prep + walk;
-    document.getElementById("alarmLabel").textContent = `기상 알람 (준비 ${prep}분 + 도보 ${walk}분)`;
+    document.getElementById("alarmLabel").textContent = "기상 알람";
 
     const todayStr = isoDate(now);
     const todayCode = MY_SCHEDULE[todayStr] || "휴무";
