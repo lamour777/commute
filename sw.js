@@ -1,4 +1,4 @@
-const CACHE_NAME = "commute-v36";
+const CACHE_NAME = "commute-v37";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   self.skipWaiting();

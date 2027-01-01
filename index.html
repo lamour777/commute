@@ -1036,25 +1036,30 @@
         document.getElementById("alarmTime").textContent = wake;
         document.getElementById("alarmMeta").textContent = `${getHomeShortName()} 출발 ${depLabel}`;
         document.getElementById("sumGoDep").textContent = goBus.dep;
+        window.__recGoDep = goBus.dep;
         document.getElementById("sumGoSub").textContent = `${goBus.arr}\u00A0 1캠프 도착`;
       } else {
         document.getElementById("alarmTime").textContent = fromMin(tInfo.start - lead - 20);
         document.getElementById("alarmMeta").textContent = `${targetLabelPrefix} 운행 셔틀 없음 (${tInfo.label})`;
         document.getElementById("sumGoDep").textContent = "미운행";
+        window.__recGoDep = null;
         document.getElementById("sumGoSub").textContent = `${targetLabelPrefix} 셔틀 없음`;
       }
 
       if (lvBus) {
         document.getElementById("sumLeaveDep").textContent = lvBus.dep;
+        window.__recLeaveDep = lvBus.dep;
         document.getElementById("sumLeaveSub").textContent = `${lvBus.arr}\u00A0 ${getHomeShortName()} 도착`;
       } else {
         document.getElementById("sumLeaveDep").textContent = "-";
+      window.__recLeaveDep = null;
         document.getElementById("sumLeaveSub").textContent = "시간표 확인 필요";
       }
     } else {
       document.getElementById("alarmTime").textContent = tInfo.label;
       document.getElementById("alarmMeta").textContent = `${targetLabelPrefix} · 예정된 근무가 없어요`;
       document.getElementById("sumGoDep").textContent = "-";
+      window.__recGoDep = null;
       document.getElementById("sumGoSub").textContent = tInfo.label;
       document.getElementById("sumLeaveDep").textContent = "-";
       document.getElementById("sumLeaveSub").textContent = tInfo.label;
@@ -1123,7 +1128,10 @@
         : (diff === 0 ? "곧 출발" : diff < 60 ? `${diff}분 후` : `${Math.floor(diff/60)}시간 ${diff%60}분 후`);
 
       const item = document.createElement("div");
-      item.className = "bus-item" + ((!isOtherDay && isNext) ? " next" : "");
+      const _homeId = getHomeStopId();
+      const _isRecBus = (fromId === _homeId && toId === "camp1" && window.__recGoDep && b.dep === window.__recGoDep)
+                     || (fromId === "camp1" && toId === _homeId && window.__recLeaveDep && b.dep === window.__recLeaveDep);
+      item.className = "bus-item" + (_isRecBus ? " next" : "");
       const remTxt = diff === 0
         ? "곧 도착"
         : diff < 60
