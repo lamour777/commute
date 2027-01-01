@@ -1054,10 +1054,10 @@
     }
     const subEl = document.getElementById("targetShiftSub");
     if (nextWorkDate && nextWorkInfo) {
-      subEl.textContent = `다음(${nextWorkDate.getMonth()+1}/${nextWorkDate.getDate()}·${dayKor(nextWorkDate)}) ${nextWorkInfo.label}`;
+      subEl.textContent = `출근(${nextWorkDate.getMonth()+1}/${nextWorkDate.getDate()}·${dayKor(nextWorkDate)}) ${nextWorkInfo.label}`;
       subEl.classList.remove("is-off");
     } else {
-      subEl.textContent = `다음 일정 없음`;
+      subEl.textContent = `출근 일정 없음`;
       subEl.classList.add("is-off");
     }
 
