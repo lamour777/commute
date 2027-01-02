@@ -490,7 +490,7 @@
   <div class="bus-list" id="busList"></div>
   <p class="note-text" id="listNote">※ 시간표는 첨부해 주신 사내 셔틀 안내 기준이며, 교통 상황에 따라 지연될 수 있어요.</p>
 </section>
-<div id="appVersion" style="text-align:center;color:var(--muted,#64748b);font-size:11px;margin:10px 0 4px;opacity:.75;">출.퇴근 · v1.50</div>
+<div id="appVersion" style="text-align:center;color:var(--muted,#64748b);font-size:11px;margin:10px 0 4px;opacity:.75;">출.퇴근 · v1.51</div>
 
 
 <div class="picker-bg" id="pickerBg" role="dialog" aria-modal="true" aria-label="직원 및 탑승지 선택">
@@ -1419,7 +1419,6 @@
   var toast = document.getElementById("webToast");
   var timer = null;
   btn.addEventListener("click", function () {
-    var timeTxt = (document.getElementById("alarmTime").textContent || "").trim();
     var ua = navigator.userAgent || "";
     if (/android/i.test(ua)) {
       // 삼성 갤럭시 기본 시계 앱 실행 시도 (안드로이드 브라우저 보안 정책상 막힐 수 있음)
@@ -1429,13 +1428,7 @@
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      toast.textContent = "시계 앱 열기를 시도했어요 · 기상 " + timeTxt + " (안 열리면 브라우저 제한이에요)";
-    } else {
-      toast.textContent = "안드로이드 휴대폰에서 시계 앱 열기를 시도해요 (" + timeTxt + ")";
     }
-    toast.classList.add("show");
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(function () { toast.classList.remove("show"); }, 3500);
   });
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", function () {
