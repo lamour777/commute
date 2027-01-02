@@ -490,7 +490,7 @@
   <div class="bus-list" id="busList"></div>
   <p class="note-text" id="listNote">※ 시간표는 첨부해 주신 사내 셔틀 안내 기준이며, 교통 상황에 따라 지연될 수 있어요.</p>
 </section>
-<div id="appVersion" style="text-align:center;color:var(--muted,#64748b);font-size:11px;margin:10px 0 4px;opacity:.75;">출.퇴근 · v1.51</div>
+<div id="appVersion" style="text-align:center;color:var(--muted,#64748b);font-size:11px;margin:10px 0 4px;opacity:.75;">출.퇴근 · v1.52</div>
 
 
 <div class="picker-bg" id="pickerBg" role="dialog" aria-modal="true" aria-label="직원 및 탑승지 선택">
@@ -1336,7 +1336,7 @@
       opt.value = m.id;
       const stopId = getPersonHomeStop(m);
       const stopLabel = ((STOPS.find(s => s.id === stopId) || {}).name || "아이파크").split(" ")[0];
-      opt.textContent = `${m.name} (${m.part || ""}_${stopLabel})`;
+      opt.textContent = `${m.name} (${stopLabel})`;
       if (m.id === activePersonId) opt.selected = true;
       pickerPersonSel.appendChild(opt);
     });
