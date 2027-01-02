@@ -844,7 +844,8 @@
     return pad(Math.floor(x / 60)) + ":" + pad(x % 60);
   };
   const isoDate = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-  const dayKeyOf = d => ["sun","mon","tue","wed","thu","fri","sat"][d.getDay()];
+  const SPECIAL_DAY_KEY = { "2027-01-02": "fri" }; // 오늘(1/2 토) 하루만 평일 시간표 적용
+  const dayKeyOf = d => SPECIAL_DAY_KEY[isoDate(d)] || ["sun","mon","tue","wed","thu","fri","sat"][d.getDay()];
   const dayKor = d => ["일","월","화","수","목","금","토"][d.getDay()];
 
   function getPrep() {
@@ -1190,7 +1191,8 @@
 
     const fromName = (STOPS.find(s => s.id === fromId) || {}).name || fromId;
     const toName   = (STOPS.find(s => s.id === toId) || {}).name || toId;
-    const dayTypeTxt = dk === "sat" ? "토요일" : dk === "sun" ? "일요일" : "평일";
+    const isSpecialWd = Boolean(SPECIAL_DAY_KEY[isoDate(listDate)]);
+    const dayTypeTxt = isSpecialWd ? "평일 임시운행" : (dk === "sat" ? "토요일" : dk === "sun" ? "일요일" : "평일");
     const dayLabel = isOtherDay
       ? `${listDate.getMonth()+1}/${listDate.getDate()} ${dayKor(listDate)} · ${dayTypeTxt}`
       : `오늘(${now.getMonth()+1}/${now.getDate()} ${dayKor(now)} · ${dayTypeTxt})`;
