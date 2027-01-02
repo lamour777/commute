@@ -1111,7 +1111,11 @@
     if (tInfo.start !== null) {
       const dk = dayKeyOf(targetDate);
       const goBus = pickGoBusForShift(tInfo.start, dk);
-      const lvBus = pickLeaveBusForShift(tInfo.end, dk);
+      const leaveDate = (tInfo.end >= 1440)
+        ? new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate() + 1)
+        : targetDate;
+      const leaveDk = dayKeyOf(leaveDate);
+      const lvBus = pickLeaveBusForShift(tInfo.end, leaveDk);
 
       if (goBus) {
         const wake = fromMin(goBus.depMin - lead);
